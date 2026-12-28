@@ -1,0 +1,831 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Daybound — Country Days Tracker Wireframe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0b1626; --ink2:#101f36; --panel:#13253f; --line:#24405f;
+  --paper:#f4f8ff; --mist:#a9bed8; --dim:#7d96b5;
+  --sky:#38bdf8; --sky2:#7dd3fc; --amber:#fbbf24; --rust:#fb7185; --mint:#34d399;
+  --spring:cubic-bezier(.34,1.56,.64,1);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:
+  radial-gradient(1100px 520px at 85% -10%,#1d3a5f 0,transparent 60%),
+  radial-gradient(800px 480px at -10% 30%,#12314d 0,transparent 55%),
+  var(--ink);
+  color:var(--paper);font-family:"Public Sans",system-ui,sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font:inherit;cursor:pointer;min-height:36px}
+h1,h2,h3{font-family:"Bricolage Grotesque",sans-serif;margin:0;line-height:1.05}
+.mono{font-family:"IBM Plex Mono",monospace}
+.wrap{max-width:1440px;margin:0 auto;padding:28px 22px 70px}
+
+/* ---------- header ---------- */
+.top{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;justify-content:space-between;margin-bottom:8px}
+.eyebrow{font-family:"IBM Plex Mono",monospace;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--sky2)}
+.top h1{font-size:clamp(34px,5vw,58px);font-weight:800;letter-spacing:-.01em}
+.top h1 em{font-style:normal;color:var(--sky)}
+.top p{color:var(--mist);max-width:620px;margin:10px 0 0;font-size:16px;line-height:1.55}
+.top p b{color:var(--paper)}
+.verdict{display:flex;gap:8px;flex-wrap:wrap}
+.verdict span{border:1px solid var(--line);background:rgba(19,37,63,.7);border-radius:999px;padding:8px 13px;font-size:13px;color:var(--mist)}
+.verdict b{color:var(--amber);font-weight:700}
+
+/* persona switch */
+.personas{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 6px;align-items:center}
+.personas .lab{font-size:13px;color:var(--dim);margin-right:2px}
+.pchip{border:1px solid var(--line);background:var(--panel);color:var(--mist);border-radius:999px;padding:9px 16px;font-weight:600;font-size:14px;transition:all .35s var(--spring)}
+.pchip:hover{transform:translateY(-2px);color:var(--paper)}
+.pchip.on{background:var(--sky);border-color:var(--sky);color:#06263b;transform:translateY(-2px);box-shadow:0 10px 24px -10px rgba(56,189,248,.8)}
+
+/* ---------- stage ---------- */
+.stage{display:grid;grid-template-columns:250px minmax(0,430px) minmax(0,1fr);gap:26px;align-items:start;margin-top:18px}
+@media(max-width:1120px){.stage{grid-template-columns:210px minmax(0,420px) minmax(0,1fr)}}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,430px) minmax(0,1fr)}.rail{grid-column:1/-1}}
+@media(max-width:640px){.stage{grid-template-columns:minmax(0,1fr)}.phone-col{margin:0 auto;width:100%;max-width:420px}}
+
+/* journey rail */
+.rail h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);font-family:"IBM Plex Mono",monospace;font-weight:500;margin:16px 0 8px}
+.rail h3:first-child{margin-top:2px}
+.step{display:flex;gap:11px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;color:var(--mist);padding:8px 10px;border-radius:14px;transition:all .3s var(--ease);position:relative}
+.step:hover{background:rgba(56,189,248,.08);color:var(--paper)}
+.step .dot{flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-size:12px;font-family:"IBM Plex Mono",monospace;margin-top:1px;transition:all .4s var(--spring);background:var(--ink2)}
+.step .t{font-weight:600;font-size:14.5px;color:inherit}
+.step .s{font-size:12.5px;color:var(--dim);line-height:1.35}
+.step.on{background:rgba(56,189,248,.12);color:var(--paper)}
+.step.on .dot{background:var(--sky);border-color:var(--sky);color:#06263b;transform:scale(1.15);font-weight:700}
+.step.done .dot{border-color:var(--mint);color:var(--mint)}
+@media(max-width:900px){.rail{display:flex;flex-wrap:wrap;gap:4px}.rail h3{width:100%}.step{width:auto}.step .s{display:none}}
+
+/* ---------- phone ---------- */
+.phone-col{position:sticky;top:18px}
+@media(max-width:640px){.phone-col{position:static}}
+.phone{position:relative;width:100%;aspect-ratio:390/800;max-height:min(800px,calc(100vh - 120px));margin:0 auto;
+  background:linear-gradient(180deg,#bfe6ff 0%,#e8f5ff 34%,#f7fbff 60%,#ffffff 100%);
+  border-radius:52px;border:11px solid #1b2b42;outline:1px solid #33506f;
+  box-shadow:0 50px 90px -30px rgba(0,0,0,.75),0 0 0 1px rgba(125,211,252,.15),inset 0 0 0 2px rgba(255,255,255,.5);
+  overflow:hidden;color:#10233c}
+.island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:104px;height:27px;background:#0b1626;border-radius:999px;z-index:30}
+.statusbar{position:absolute;top:0;left:0;right:0;height:48px;display:flex;justify-content:space-between;align-items:center;padding:8px 26px 0;font-size:13.5px;font-weight:600;z-index:29;color:#10233c}
+.statusbar .icons{display:flex;gap:6px;align-items:center;font-size:11px}
+.screen{position:absolute;inset:0;padding:58px 22px 22px;display:flex;flex-direction:column;overflow-y:auto;scrollbar-width:none}
+.screen::-webkit-scrollbar{display:none}
+.screen.enter-fwd{animation:enterFwd .55s var(--spring) both}
+.screen.enter-back{animation:enterBack .55s var(--spring) both}
+@keyframes enterFwd{from{opacity:0;transform:translateX(56px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes enterBack{from{opacity:0;transform:translateX(-56px) scale(.97)}to{opacity:1;transform:none}}
+.stagger>*{animation:rise .6s var(--spring) both}
+.stagger>*:nth-child(2){animation-delay:.06s}.stagger>*:nth-child(3){animation-delay:.12s}
+.stagger>*:nth-child(4){animation-delay:.18s}.stagger>*:nth-child(5){animation-delay:.24s}
+.stagger>*:nth-child(6){animation-delay:.3s}.stagger>*:nth-child(7){animation-delay:.36s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* phone UI atoms */
+.progress{height:7px;background:#d7e9f7;border-radius:99px;overflow:hidden;margin:4px 0 18px;flex:none}
+.progress i{display:block;height:100%;background:linear-gradient(90deg,var(--sky),#2563eb);border-radius:99px;transition:width .7s var(--spring)}
+.bubble{position:relative;background:#fff;border:2px solid #dbeafe;border-radius:20px;padding:14px 16px;font-size:17px;font-weight:600;line-height:1.4;box-shadow:0 10px 24px -14px rgba(16,35,60,.35)}
+.bubble:after{content:"";position:absolute;left:38px;bottom:-11px;width:18px;height:18px;background:#fff;border-right:2px solid #dbeafe;border-bottom:2px solid #dbeafe;transform:rotate(45deg);border-bottom-right-radius:5px}
+.bubble small{display:block;font-weight:500;color:#5b7a99;font-size:13.5px;margin-top:4px}
+.cta{margin-top:auto;flex:none;width:100%;border:0;border-radius:18px;padding:17px;font-size:16.5px;font-weight:700;letter-spacing:.01em;
+  background:#0ea5e9;color:#fff;box-shadow:0 5px 0 #0369a1,0 18px 30px -14px rgba(14,165,233,.8);transition:all .18s var(--ease)}
+.cta:hover{filter:brightness(1.06)}
+.cta:active{transform:translateY(4px);box-shadow:0 1px 0 #0369a1}
+.cta.amber{background:#f59e0b;box-shadow:0 5px 0 #b45309,0 18px 30px -14px rgba(245,158,11,.8)}
+.cta.amber:active{box-shadow:0 1px 0 #b45309}
+.ghost{width:100%;background:none;border:0;color:#5b7a99;font-weight:600;padding:12px;font-size:14.5px}
+.opt{display:flex;gap:13px;align-items:center;width:100%;text-align:left;background:#fff;border:2px solid #dbeafe;border-bottom-width:4px;border-radius:18px;padding:15px 16px;margin-top:11px;transition:all .25s var(--spring);color:#10233c}
+.opt:hover{transform:translateY(-2px);border-color:#93c5fd}
+.opt:active{transform:translateY(1px)}
+.opt.on{border-color:#0ea5e9;background:#eff8ff}
+.opt .ic{flex:none;width:42px;height:42px;border-radius:13px;display:grid;place-items:center;font-size:20px;background:#e0f2fe}
+.opt b{display:block;font-size:15.5px}
+.opt span{font-size:13px;color:#5b7a99;line-height:1.35;display:block}
+.opt .tick{margin-left:auto;flex:none;width:24px;height:24px;border-radius:50%;border:2px solid #cbd5e1;display:grid;place-items:center;color:#fff;font-size:13px;transition:all .3s var(--spring)}
+.opt.on .tick{background:#0ea5e9;border-color:#0ea5e9;transform:scale(1.12)}
+.chips{display:flex;flex-wrap:wrap;gap:9px;margin-top:14px}
+.chip{border:2px solid #dbeafe;border-bottom-width:4px;background:#fff;border-radius:999px;padding:10px 16px;font-weight:600;font-size:14.5px;color:#10233c;transition:all .25s var(--spring)}
+.chip.on{background:#0ea5e9;border-color:#0284c7;color:#fff;transform:translateY(-2px)}
+.card{background:#fff;border:2px solid #e2eefb;border-radius:22px;padding:17px;box-shadow:0 14px 30px -20px rgba(16,35,60,.35)}
+.kicker{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.13em;text-transform:uppercase;color:#0284c7}
+.big{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;letter-spacing:-.01em}
+.muted{color:#5b7a99}
+.anno-dot{display:inline-grid;place-items:center;width:19px;height:19px;border-radius:50%;background:#f59e0b;color:#451a03;font-size:11.5px;font-weight:800;vertical-align:2px;margin-left:5px;box-shadow:0 0 0 3px rgba(245,158,11,.25)}
+
+/* Milo */
+.milo-wrap{display:flex;justify-content:center;padding:6px 0 2px;flex:none}
+.milo{width:158px;height:auto;overflow:visible}
+.milo.small{width:86px}
+.milo .body-g{animation:bob 3.2s ease-in-out infinite;transform-origin:50% 60%}
+.milo .wing{transform-origin:88px 92px;animation:flap 3.2s ease-in-out infinite}
+.milo .eye{transform-origin:128px 74px;animation:blink 4.6s infinite}
+.milo .tail{transform-origin:52px 108px;animation:tailwag 3.2s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1.5deg)}}
+@keyframes flap{0%,100%{transform:rotate(0deg)}50%{transform:rotate(-9deg)}}
+@keyframes tailwag{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.milo.concerned .wing{animation:none;transform:rotate(14deg)}
+.milo.concerned .body-g{animation:bob 4.6s ease-in-out infinite}
+.milo.celebrate .body-g{animation:celebrate .7s var(--spring) infinite}
+.milo.celebrate .wing{animation:flapFast .45s ease-in-out infinite}
+@keyframes celebrate{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-15px) rotate(3deg)}}
+@keyframes flapFast{0%,100%{transform:rotate(6deg)}50%{transform:rotate(-34deg)}}
+.spark{opacity:0}
+.milo.celebrate .spark{animation:spark 1.1s ease-out infinite}
+.milo.celebrate .spark.s2{animation-delay:.35s}.milo.celebrate .spark.s3{animation-delay:.7s}
+@keyframes spark{0%{opacity:0;transform:translateY(6px) scale(.5)}35%{opacity:1}100%{opacity:0;transform:translateY(-16px) scale(1.15)}}
+.brow{opacity:0;transition:opacity .3s}
+.milo.concerned .brow{opacity:1}
+.clouds{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.cloud{position:absolute;background:#fff;border-radius:999px;opacity:.75;animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-30px)}to{transform:translateX(46px)}}
+
+/* rings + counters */
+.ringwrap{position:relative;width:196px;height:196px;margin:8px auto}
+.ringwrap svg{transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:#e2eefb;stroke-width:15}
+.ring-fg{fill:none;stroke:url(#grad);stroke-width:15;stroke-linecap:round;transition:stroke-dashoffset 1.1s var(--spring)}
+.ring-mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ring-mid .n{font-family:"Bricolage Grotesque";font-size:52px;font-weight:800;line-height:1}
+.bar{height:11px;background:#e2eefb;border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#38bdf8,#2563eb);transition:width 1s var(--spring)}
+.bar.warn i{background:linear-gradient(90deg,#fbbf24,#f97316)}
+.counter{margin-top:12px;width:100%;text-align:left;color:#10233c;transition:all .3s var(--spring)}
+.counter:hover{transform:translateY(-3px);border-color:#93c5fd}
+.counter .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.pill{font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:999px;background:#dcfce7;color:#166534;white-space:nowrap}
+.pill.warn{background:#fef3c7;color:#92400e}
+.pill.info{background:#e0f2fe;color:#075985}
+
+/* tab bar */
+.tabbar{position:absolute;left:14px;right:14px;bottom:14px;z-index:25;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);
+  border:1.5px solid #dbeafe;border-radius:26px;display:flex;padding:8px;box-shadow:0 20px 36px -18px rgba(16,35,60,.45)}
+.tab{flex:1;background:none;border:0;border-radius:19px;padding:8px 2px;font-size:11.5px;font-weight:700;color:#7d96b5;display:flex;flex-direction:column;align-items:center;gap:2px;transition:all .3s var(--spring)}
+.tab .ti{font-size:19px;line-height:1}
+.tab.on{background:#e0f2fe;color:#0369a1;transform:translateY(-2px)}
+.has-tabs{padding-bottom:104px}
+
+/* paywall */
+.plan{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:2.5px solid #dbeafe;border-radius:20px;padding:12px 15px;margin-top:10px;color:#10233c;position:relative;transition:all .3s var(--spring)}
+.plan.on{border-color:#f59e0b;background:#fffbeb;transform:scale(1.015);box-shadow:0 16px 30px -18px rgba(245,158,11,.7)}
+.plan .radio{flex:none;width:25px;height:25px;border-radius:50%;border:2.5px solid #cbd5e1;display:grid;place-items:center}
+.plan.on .radio{border-color:#f59e0b}
+.plan.on .radio:after{content:"";width:13px;height:13px;border-radius:50%;background:#f59e0b;animation:pop .35s var(--spring)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.plan .badge{position:absolute;top:-11px;right:14px;background:#f59e0b;color:#451a03;font-size:11px;font-weight:800;padding:3px 10px;border-radius:999px;letter-spacing:.04em}
+.timeline{display:flex;margin:11px 2px 2px}
+.tl{flex:1;text-align:center;position:relative;padding-top:20px;font-size:12px;color:#5b7a99;line-height:1.35}
+.tl:before{content:"";position:absolute;top:6px;left:0;right:0;height:3px;background:#dbeafe}
+.tl:first-child:before{left:50%}.tl:last-child:before{right:50%}
+.tl i{position:absolute;top:0;left:50%;transform:translateX(-50%);width:15px;height:15px;border-radius:50%;background:#fff;border:3.5px solid #38bdf8;z-index:1}
+.tl b{display:block;color:#10233c;font-size:12.5px}
+.tl.hot i{border-color:#f59e0b;background:#fef3c7}
+.benefit{display:flex;gap:11px;align-items:flex-start;margin-top:8px;font-size:14px;line-height:1.35}
+.benefit .ck{flex:none;width:23px;height:23px;border-radius:8px;background:#dcfce7;color:#16a34a;display:grid;place-items:center;font-weight:800;font-size:13px;margin-top:1px}
+.xbtn{position:absolute;top:56px;right:18px;z-index:26;width:36px;height:36px;border-radius:50%;border:0;background:rgba(219,234,254,.85);color:#5b7a99;font-size:16px;font-weight:700}
+.drawer{position:absolute;inset:0;z-index:40;background:rgba(11,22,38,.45);display:flex;align-items:flex-end;animation:fade .3s both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.drawer .sheet{background:#fff;width:100%;border-radius:30px 30px 0 0;padding:14px 22px 30px;animation:sheetUp .55s var(--spring) both;text-align:center}
+@keyframes sheetUp{from{transform:translateY(70%)}to{transform:none}}
+.grab{width:44px;height:5px;border-radius:99px;background:#dbeafe;margin:0 auto 14px}
+
+/* timeline / trips */
+.trip{display:flex;gap:13px;margin-top:14px;align-items:flex-start}
+.trip .rail-dot{flex:none;display:flex;flex-direction:column;align-items:center}
+.trip .rd{width:15px;height:15px;border-radius:50%;background:#0ea5e9;border:3px solid #bae6fd}
+.trip .rl{width:3px;flex:1;min-height:26px;background:repeating-linear-gradient(180deg,#bae6fd 0 5px,transparent 5px 10px);margin-top:3px}
+.switch{flex:none;width:54px;height:32px;border-radius:999px;border:0;background:#cbd5e1;position:relative;transition:background .3s}
+.switch:after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:all .35s var(--spring);box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.switch.on{background:#0ea5e9}
+.switch.on:after{left:25px}
+.widget{background:linear-gradient(135deg,#0c2a4a,#155e8a);color:#fff;border-radius:26px;padding:18px;box-shadow:0 22px 36px -18px rgba(12,42,74,.7)}
+.toast{position:absolute;left:50%;bottom:108px;transform:translateX(-50%);z-index:45;background:#10233c;color:#fff;border-radius:999px;padding:11px 18px;font-size:13.5px;font-weight:600;box-shadow:0 16px 30px -12px rgba(0,0,0,.5);animation:toastIn .5s var(--spring) both;white-space:nowrap}
+@keyframes toastIn{from{opacity:0;transform:translate(-50%,16px) scale(.9)}to{opacity:1;transform:translate(-50%,0) scale(1)}}
+
+/* nav under phone */
+.phonenav{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:18px}
+.navbtn{border:1px solid var(--line);background:var(--panel);color:var(--paper);border-radius:999px;padding:11px 22px;font-weight:700;transition:all .3s var(--spring)}
+.navbtn:hover:not(:disabled){transform:translateY(-2px);border-color:var(--sky)}
+.navbtn:disabled{opacity:.35;cursor:default}
+.navbtn.primary{background:var(--sky);color:#06263b;border-color:var(--sky)}
+.dots{display:flex;gap:6px}
+.dots i{width:7px;height:7px;border-radius:99px;background:var(--line);transition:all .4s var(--spring)}
+.dots i.on{width:22px;background:var(--sky)}
+.hint{text-align:center;color:var(--dim);font-size:13px;margin-top:10px}
+
+/* notes column */
+.notes{position:sticky;top:18px}
+@media(max-width:640px){.notes{position:static}}
+.notecard{background:rgba(19,37,63,.75);border:1px solid var(--line);border-radius:24px;padding:22px;backdrop-filter:blur(6px)}
+.notecard .phase{font-family:"IBM Plex Mono",monospace;font-size:11.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--amber)}
+.notecard h2{font-size:27px;margin:7px 0 10px}
+.notecard p{color:var(--mist);line-height:1.6;margin:0 0 12px;font-size:15px}
+.notecard p b{color:var(--paper)}
+.notecard ul{margin:0;padding-left:19px;color:var(--mist);line-height:1.65;font-size:14.5px}
+.notecard li::marker{color:var(--sky)}
+.metric{display:flex;gap:14px;align-items:center;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.35);border-radius:18px;padding:14px 16px;margin-top:16px}
+.metric .v{font-family:"Bricolage Grotesque";font-size:30px;font-weight:800;color:var(--sky2);white-space:nowrap}
+.metric .d{font-size:13.5px;color:var(--mist);line-height:1.45}
+.motion{display:flex;gap:10px;margin-top:14px;font-size:13.5px;color:var(--dim);line-height:1.5}
+.motion b{color:var(--mint);white-space:nowrap}
+.swap{animation:swapIn .5s var(--spring) both}
+@keyframes swapIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* sections below */
+section{margin-top:64px}
+.sec-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:20px}
+.sec-head h2{font-size:clamp(26px,3.6vw,38px)}
+.sec-head p{color:var(--mist);max-width:640px;margin:8px 0 0;line-height:1.55}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.gcard{background:rgba(19,37,63,.7);border:1px solid var(--line);border-radius:22px;padding:20px;transition:all .35s var(--spring)}
+.gcard:hover{transform:translateY(-4px);border-color:#33597f}
+.gcard .num{font-family:"IBM Plex Mono",monospace;color:var(--sky);font-size:13px}
+.gcard h3{font-size:19px;margin:8px 0 8px}
+.gcard p{color:var(--mist);font-size:14.5px;line-height:1.6;margin:0}
+.gcard p b{color:var(--paper)}
+.gcard .inapp{margin-top:12px;font-size:13px;color:var(--mint);border-top:1px dashed var(--line);padding-top:11px;line-height:1.5}
+
+/* avatar lab */
+.lab{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:20px;align-items:stretch}
+@media(max-width:760px){.lab{grid-template-columns:1fr}}
+.lab-stage{background:linear-gradient(180deg,#bfe6ff,#f0f9ff);border-radius:26px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:26px;color:#10233c;min-height:320px;position:relative;overflow:hidden}
+.lab-stage .say{background:#fff;border:2px solid #dbeafe;border-radius:18px;padding:12px 16px;font-weight:600;max-width:300px;text-align:center;position:relative;z-index:2}
+.moodbtns{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.moodbtn{border:1px solid var(--line);background:var(--panel);color:var(--mist);border-radius:999px;padding:10px 18px;font-weight:700;transition:all .3s var(--spring)}
+.moodbtn.on{background:var(--amber);border-color:var(--amber);color:#451a03;transform:translateY(-2px)}
+
+/* decisions */
+.dec{display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;background:rgba(19,37,63,.7);border:1px solid var(--line);border-radius:20px;padding:17px 20px;margin-top:12px}
+.dec b{font-size:16px}
+.dec p{margin:3px 0 0;color:var(--mist);font-size:14px;line-height:1.5;max-width:640px}
+.seg{display:flex;background:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:4px;flex:none}
+.seg button{border:0;background:none;color:var(--dim);border-radius:999px;padding:9px 17px;font-weight:700;font-size:13.5px;transition:all .3s var(--spring)}
+.seg button.on-good{background:var(--mint);color:#052e1d}
+.seg button.on-revisit{background:var(--amber);color:#451a03}
+.sources{color:var(--dim);font-size:13px;line-height:1.8;margin-top:26px}
+.sources a{color:var(--sky2)}
+@media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="eyebrow">Wireframe for approval · App #1 · before any MVP code</div>
+      <h1>Daybound — count the days<br>before the border <em>counts you.</em></h1>
+      <p>A clickable journey, not static screens. <b>Tap through the phone</b> — Milo the swallow guides every step, the quiz personalises the paywall, and every screen carries its conversion or motion reasoning beside it.</p>
+    </div>
+    <div class="verdict">
+      <span>Guide <b>Milo 🐦 swallow</b></span>
+      <span>Price <b>$39.99/yr · 7-day trial</b></span>
+      <span>Free floor <b>1 counter, forever</b></span>
+      <span>Data <b>100% on-device</b></span>
+    </div>
+  </header>
+
+  <div class="personas" id="personas">
+    <span class="lab">Try a use case:</span>
+  </div>
+
+  <div class="stage">
+    <nav class="rail" id="rail" aria-label="User journey"></nav>
+
+    <div class="phone-col">
+      <div class="phone" id="phone">
+        <div class="island"></div>
+        <div class="statusbar"><span>9:41</span><span class="icons">5G ▂▄▆ ▰</span></div>
+        <div id="screenHost"></div>
+      </div>
+      <div class="phonenav">
+        <button class="navbtn" id="prevBtn">← Back</button>
+        <div class="dots" id="dots"></div>
+        <button class="navbtn primary" id="nextBtn">Next →</button>
+      </div>
+      <p class="hint">Everything in the phone is tappable — options, plans, tabs, toggles. Arrow keys work too.</p>
+    </div>
+
+    <aside class="notes"><div class="notecard" id="noteCard"></div></aside>
+  </div>
+
+  <!-- ======= design / motion spec ======= -->
+  <section id="motion">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Design &amp; motion spec</div>
+        <h2>Fluid, not stagnant — five rules from your reference video</h2>
+        <p>These are build requirements for the MVP, not decoration. Each one is already demonstrated somewhere in the prototype above.</p>
+      </div>
+    </div>
+    <div class="grid">
+      <div class="gcard"><div class="num">01</div><h3>Cross-modal feedback</h3>
+        <p>Motion, haptic and sound fire <b>together</b> on every meaningful tap — a spring pop, a soft tick, a light <span class="mono">UIImpactFeedback</span>. One channel alone feels cheap; three in sync feel physical.</p>
+        <div class="inapp">In prototype: option cards press down, tick springs in. In app: + haptic + tick.</div></div>
+      <div class="gcard"><div class="num">02</div><h3>Habituation — celebrate rarely</h3>
+        <p>Delight decays with repetition. Milo celebrates only at real milestones: first counter set, a trip logged that keeps you legal, a limit survived. <b>Never</b> on routine opens.</p>
+        <div class="inapp">In prototype: celebration only on the insight &amp; trip-logged moments.</div></div>
+      <div class="gcard"><div class="num">03</div><h3>Predictive processing</h3>
+        <p>The brain trusts motion it can predict: <b>spring physics</b> with slight overshoot, shared-element transitions (the ring on Home grows into the ring on Detail), and gestures you can grab mid-animation and reverse.</p>
+        <div class="inapp">In prototype: every screen enters on the same spring curve.</div></div>
+      <div class="gcard"><div class="num">04</div><h3>Occupied time</h3>
+        <p>Waits feel shorter when something alive holds attention. Milo flies the route while trips import or a report renders — the wait becomes the show, not a spinner.</p>
+        <div class="inapp">In prototype: Milo bobs, blinks and flaps on every screen; he is never a static logo.</div></div>
+      <div class="gcard"><div class="num">05</div><h3>Hick's law</h3>
+        <p>One decision per screen, <b>3–5 options max</b>. The quiz never asks two things at once; the paywall shows two plans, not Bounded's confusing ladder up to $179.99.</p>
+        <div class="inapp">In prototype: goal → where → pain, one tap each, progress bar always visible.</div></div>
+      <div class="gcard"><div class="num">06</div><h3>Reference patterns</h3>
+        <p><b>Finch / Duolingo</b> — mascot narrates onboarding, value before account. <b>Blinkist</b> — trial timeline instead of feature list. <b>Cal AI</b> — quiz → personalised result → paywall while motivation peaks.</p>
+        <div class="inapp">Daybound = Finch's guide + Blinkist's timeline + Cal AI's funnel, for borders.</div></div>
+    </div>
+  </section>
+
+  <!-- ======= avatar lab ======= -->
+  <section id="milo">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Avatar state machine</div>
+        <h2>Milo the swallow — he migrates, so he counts days</h2>
+        <p>A swallow crosses borders for a living and always knows when to leave. Four states only; mood is driven by your nearest limit, so the home screen reads at a glance before you read a number. Try them:</p>
+      </div>
+    </div>
+    <div class="lab">
+      <div class="lab-stage">
+        <div class="say" id="labSay">All clear. 29 Schengen days in hand.</div>
+        <div id="labMilo"></div>
+      </div>
+      <div>
+        <div class="moodbtns" id="moodBtns"></div>
+        <div class="grid" style="grid-template-columns:1fr 1fr;margin-top:16px">
+          <div class="gcard"><h3>Idle / calm</h3><p>Nearest limit &gt; 30 days away. Slow bob, blink, occasional wing stretch. Speech: reassurance, never nagging.</p></div>
+          <div class="gcard"><h3>Concerned</h3><p>Limit within 14 days, or a planned trip would breach. Brow drops, wing droops, amber speech bubble with the exact leave-by date.</p></div>
+          <div class="gcard"><h3>Celebrating</h3><p>Milestones only (habituation rule). Wings up, sparkles, one haptic thump. Then back to calm within 2 seconds.</p></div>
+          <div class="gcard"><h3>Guiding</h3><p>Onboarding &amp; empty states. Milo asks the question in a speech bubble — a conversation, not a form. This is the Finch/Duolingo trick.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======= paywall research summary ======= -->
+  <section id="paywall-research">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Paywall structure · research summary</div>
+        <h2>Why the paywall looks exactly like that</h2>
+        <p>Jump to the paywall screen in the prototype to see the annotated structure. The decisions, in order of measured impact:</p>
+      </div>
+      <button class="navbtn primary" data-goto="paywall">Open the paywall screen →</button>
+    </div>
+    <div class="grid">
+      <div class="gcard"><div class="num">PLACEMENT</div><h3>After the quiz, not before</h3>
+        <p>Hard paywall after a personalised result converts <b>10.7%</b> of downloads to paid by day 35 vs <b>2.1%</b> for freemium (RevenueCat 2026, 115k+ apps). 78–90% of trials start on install day — a paywall on day 3 misses the buyers.</p></div>
+      <div class="gcard"><div class="num">TIMELINE</div><h3>Show the trial, not features</h3>
+        <p>Blinkist replaced feature copy with a Today → reminder → charge timeline: <b>+23% trial starts</b>, −55% support complaints, reminder opt-in 6% → 74%. Fear of the surprise charge is the objection; the timeline removes it.</p></div>
+      <div class="gcard"><div class="num">PLANS</div><h3>Two plans, annual pre-selected</h3>
+        <p>Annual framed per-week ($0.77) with monthly as the anchor decoy. Adding annual beside monthly: <b>+80% proceeds per user</b> in A/B data. Annual year-1 retention ~27% vs ~9% monthly, ~1–2% weekly — weekly is rejected despite its revenue share; it churns and smells scammy in a trust category.</p></div>
+      <div class="gcard"><div class="num">CATEGORY</div><h3>Travel pays when it's scared</h3>
+        <p>Travel trial-to-paid runs <b>~43.5%</b> — among the highest categories, because the cost of a mistake (overstay, tax residency) dwarfs $39.99. Bounded proves it at $49.99/yr; we undercut with one honest price.</p></div>
+      <div class="gcard"><div class="num">EXIT</div><h3>The drawer saves the install</h3>
+        <p>Tapping ✕ opens a drawer offering the <b>free single counter</b> instead of losing the user. Free users hit the second-counter / export limit later — the second-best paywall moment there is.</p></div>
+      <div class="gcard"><div class="num">TRUST</div><h3>Honesty as the spin</h3>
+        <p>Restore purchases visible, terms in plain words, cancel-anytime beside the CTA, day-5 reminder promised. In a category where rivals lock history behind subscriptions, <b>your data is never held hostage</b> — export works even after cancelling.</p></div>
+    </div>
+  </section>
+
+  <!-- ======= approval ======= -->
+  <section id="approve">
+    <div class="sec-head">
+      <div>
+        <div class="eyebrow">Decision gate</div>
+        <h2>Approve these, then we build the MVP</h2>
+        <p>Mark each one. Anything marked “revisit” is what we change before a line of Swift is written. Apple Developer account comes last; development runs on StoreKit testing with a local <span class="mono">.storekit</span> configuration — no account needed.</p>
+      </div>
+      <span class="verdict"><span id="decCount">0 of 6 approved</span></span>
+    </div>
+    <div id="decisions"></div>
+    <p class="sources">
+      Sources: RevenueCat State of Subscription Apps 2026 &amp; Adapty State of In-App Subscriptions 2026, via
+      <a href="https://www.appgrowthmarketer.com/learn/app-paywall-best-practices" target="_blank" rel="noopener">app paywall best practices</a> and
+      <a href="https://adapty.io/blog/high-performing-paywall-2026/" target="_blank" rel="noopener">Adapty's high-performing paywall analysis</a>;
+      Blinkist trial-timeline A/B and plan-anchoring tests via
+      <a href="https://github.com/mhosseinab/skills/blob/HEAD/paywall-conversion/SKILL.md" target="_blank" rel="noopener">paywall-conversion research notes</a>;
+      mascot onboarding patterns via
+      <a href="https://appwinners.eu/guides/duolingo-onboarding-teardown" target="_blank" rel="noopener">Duolingo onboarding teardown</a>.
+      Day counts in the prototype are illustrative sample data, not tax or immigration advice.
+    </p>
+  </section>
+</div>
+<script>
+"use strict";
+/* ================= data ================= */
+var PERSONAS = {
+  schengen:{label:"🇪🇺 Schengen nomad", goal:"Stay legal in Schengen", rule:"Schengen 90 / 180",
+    used:61, limit:90, left:29, unit:"days left in Schengen",
+    safe:"Safe until 26 Jan 2027 if you stay put", earn:"Next day frees up 18 Feb 2027",
+    where:"Spain", since:"12 Dec 2026",
+    insight:"You've used 61 of your 90 Schengen days. Stay continuously and you must leave by 26 Jan — Milo will warn you 14, 7 and 2 days before.",
+    ruleText:"Any 180-day window, max 90 days inside Schengen. Entry and exit days both count. Days roll off one by one — your next day back is 18 Feb 2027.",
+    counters:[
+      {name:"Schengen 90/180",used:61,limit:90,pill:"29 left",cls:"warn",sub:"Leave by 26 Jan 2027"},
+      {name:"Spain · 183-day tax",used:74,limit:183,pill:"109 left",cls:"",sub:"Tax residency line: 183 days"},
+      {name:"Portugal · NHR watch",used:18,limit:183,pill:"165 left",cls:"",sub:"Calendar year 2027"}],
+    trips:[["🇪🇸 Spain","12 Dec 2026 → today","17 days · counting"],["🇵🇹 Portugal","3 – 24 Nov 2026","22 days"],["🇫🇷 France","9 – 30 Oct 2026","22 days"],["🇮🇳 India","14 Aug – 8 Oct 2026","56 days · home base"]]},
+  tax:{label:"🧾 Tax expat", goal:"Watch the 183-day tax line", rule:"Singapore · 183-day tax residency",
+    used:142, limit:183, left:41, unit:"days to tax residency",
+    safe:"You cross 183 days on 8 Feb 2027", earn:"Calendar-year count resets 1 Jan 2028",
+    where:"Singapore", since:"9 Aug 2026",
+    insight:"142 days in Singapore this year. At 183 you become tax resident — that's 8 Feb if you don't travel. Every trip out pushes the date.",
+    ruleText:"183+ days in a calendar year generally makes you tax resident in Singapore. Milo counts midnights the way the rule does and shows the crossing date, not just a total.",
+    counters:[
+      {name:"Singapore · 183-day tax",used:142,limit:183,pill:"41 to go",cls:"warn",sub:"Crosses 8 Feb 2027"},
+      {name:"India · residency watch",used:96,limit:182,pill:"86 left",cls:"",sub:"182-day line · FY Apr–Mar"},
+      {name:"UAE · 183-day",used:21,limit:183,pill:"162 left",cls:"",sub:"Calendar year 2027"}],
+    trips:[["🇸🇬 Singapore","9 Aug 2026 → today","142 days · counting"],["🇮🇳 India","20 Jun – 8 Aug 2026","50 days"],["🇦🇪 UAE","30 May – 19 Jun 2026","21 days"],["🇮🇳 India","1 Apr – 29 May 2026","59 days"]]},
+  visa:{label:"🛂 Visa holder", goal:"Never overstay my visa", rule:"USA ESTA · 90 days",
+    used:47, limit:90, left:43, unit:"days left on this entry",
+    safe:"Leave the US by 9 Feb 2027", earn:"A new entry starts a fresh 90",
+    where:"United States", since:"12 Nov 2026",
+    insight:"Day 47 of your 90-day ESTA entry. Your hard leave-by date is 9 Feb 2027 — overstaying can end future ESTA travel, so Milo counts down loudly.",
+    ruleText:"ESTA allows up to 90 days per entry, including trips to Canada, Mexico and nearby islands. The clock does not reset on a border hop.",
+    counters:[
+      {name:"USA · ESTA 90",used:47,limit:90,pill:"43 left",cls:"warn",sub:"Leave by 9 Feb 2027"},
+      {name:"US Substantial Presence",used:118,limit:183,pill:"65 left",cls:"",sub:"Weighted 3-year IRS test"},
+      {name:"Schengen 90/180",used:12,limit:90,pill:"78 left",cls:"",sub:"Rolling window"}],
+    trips:[["🇺🇸 United States","12 Nov 2026 → today","47 days · counting"],["🇨🇦 Canada","28 Oct – 11 Nov 2026","15 days · inside ESTA clock"],["🇬🇧 United Kingdom","2 – 27 Oct 2026","26 days"],["🇮🇳 India","5 Sep – 1 Oct 2026","27 days"]]},
+  curious:{label:"🧭 Curious traveller", goal:"Just show me my year", rule:"Days abroad · 2026",
+    used:214, limit:365, left:151, unit:"days at home this year",
+    safe:"9 countries · 214 days abroad", earn:"Your most-visited: Spain (61 days)",
+    where:"Spain", since:"12 Dec 2026",
+    insight:"214 days abroad across 9 countries this year — and quietly, you're 61 days into Schengen's 90. Curiosity today, a limit tomorrow: Milo watches both.",
+    ruleText:"No rule selected yet, so Milo just counts. Add a limit any time — Schengen, a visa, a tax line — and the same trip log feeds it instantly.",
+    counters:[
+      {name:"Days abroad · 2026",used:214,limit:365,pill:"9 countries",cls:"info",sub:"Most-visited: Spain"},
+      {name:"Schengen 90/180",used:61,limit:90,pill:"29 left",cls:"warn",sub:"Worth watching"},
+      {name:"Home base · India",used:151,limit:365,pill:"151 days",cls:"",sub:"Calendar year 2026"}],
+    trips:[["🇪🇸 Spain","12 Dec 2026 → today","17 days · counting"],["🇵🇹 Portugal","3 – 24 Nov 2026","22 days"],["🇯🇵 Japan","6 – 27 Sep 2026","22 days"],["🇮🇳 India","14 Aug – 5 Sep 2026","23 days"]]}
+};
+var state = {persona:"schengen", idx:0, plan:"yearly", freeMode:false,
+  alerts:{limit:true,weekly:true,trip:false}, addedTrip:false, drawer:false, toast:""};
+
+/* ================= Milo SVG ================= */
+function miloSVG(mood, small){
+  return '<svg class="milo '+(small?"small ":"")+(mood||"calm")+'" viewBox="0 0 200 170" role="img" aria-label="Milo the swallow">'
+  +'<circle class="spark" cx="34" cy="34" r="5" fill="#fbbf24"/><circle class="spark s2" cx="168" cy="26" r="4" fill="#38bdf8"/><circle class="spark s3" cx="182" cy="66" r="5" fill="#fb7185"/>'
+  +'<g class="body-g">'
+  +'<g class="tail"><path d="M58 104 L14 138 L34 104 L12 84 L60 88 Z" fill="#1e3a5f"/></g>'
+  +'<ellipse cx="104" cy="94" rx="56" ry="42" fill="#24507e"/>'
+  +'<ellipse cx="112" cy="108" rx="42" ry="28" fill="#f8fafc"/>'
+  +'<circle cx="138" cy="66" r="30" fill="#24507e"/>'
+  +'<path d="M122 84 Q138 96 156 84 Q150 102 138 102 Q126 102 122 84Z" fill="#e0653a"/>'
+  +'<path d="M164 62 L188 70 L164 78 Q158 70 164 62Z" fill="#f59e0b"/>'
+  +'<path class="brow" d="M118 52 L142 60" stroke="#0b1626" stroke-width="5" stroke-linecap="round"/>'
+  +'<g class="eye"><circle cx="140" cy="64" r="6.5" fill="#0b1626"/><circle cx="142.5" cy="61.5" r="2.2" fill="#fff"/></g>'
+  +'<circle cx="126" cy="76" r="6" fill="#fda4af" opacity=".65"/>'
+  +'<g class="wing"><path d="M88 78 Q48 58 30 92 Q62 118 96 106 Q104 90 88 78Z" fill="#16324f"/><path d="M82 84 Q58 72 44 92 Q66 106 88 100" fill="#2c5d8f"/></g>'
+  +'<path d="M104 134 l-3 12 M122 134 l3 12" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>'
+  +'</g></svg>';
+}
+function clouds(){
+  return '<div class="clouds"><div class="cloud" style="width:90px;height:26px;top:70px;left:8%;animation-duration:9s"></div>'
+  +'<div class="cloud" style="width:60px;height:20px;top:130px;right:10%;animation-duration:12s"></div>'
+  +'<div class="cloud" style="width:120px;height:30px;top:300px;left:-4%;opacity:.45;animation-duration:15s"></div></div>';
+}
+function P(){return PERSONAS[state.persona];}
+function pct(u,l){return Math.min(100,Math.round(u/l*100));}
+function ring(used,limit,center,sub){
+  var r=82,c=2*Math.PI*r,off=c*(1-used/limit);
+  return '<div class="ringwrap"><svg width="196" height="196" viewBox="0 0 196 196">'
+  +'<defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>'
+  +'<circle class="ring-bg" cx="98" cy="98" r="'+r+'"/>'
+  +'<circle class="ring-fg" cx="98" cy="98" r="'+r+'" stroke-dasharray="'+c+'" stroke-dashoffset="'+c+'" data-off="'+off+'"/></svg>'
+  +'<div class="ring-mid"><div class="n" data-count="'+center+'">0</div><div class="muted" style="font-size:13px;padding:0 26px">'+sub+'</div></div></div>';
+}
+function tabbar(active){
+  var tabs=[["home","⌂","Home"],["detail","◎","Counters"],["trips","✈","Trips"],["alerts","🔔","Alerts"],["export","⇪","Export"]];
+  return '<div class="tabbar">'+tabs.map(function(t){
+    return '<button class="tab'+(t[0]===active?" on":"")+'" data-goto="'+t[0]+'"><span class="ti">'+t[1]+'</span>'+t[2]+'</button>';
+  }).join("")+'</div>';
+}
+
+/* ================= screens ================= */
+var SCREENS = [
+{id:"welcome",phase:"Onboarding · 1 of 5",title:"Welcome — Milo introduces himself",rail:"Welcome",railSub:"Mascot + one promise",
+ note:"<p>No feature carousel, no sign-in wall. <b>Milo speaks first</b> and the promise is emotional, not functional: never miscount a border again. One primary action (Hick's law), with a quiet path for returning users.</p><ul><li>Value before account — there is no account, ever. That is the privacy spin.</li><li>“Free counter” is named up front to kill the price objection early (Duolingo's “learn for free, forever” move).</li></ul>",
+ motion:"Milo bobs, blinks, wing flutters on a 3s loop; clouds drift. The screen is alive before the first tap — occupied time from second zero.",
+ render:function(){return clouds()+'<div class="stagger" style="display:flex;flex-direction:column;flex:1;position:relative;z-index:1">'
+  +'<div class="milo-wrap" style="margin-top:26px">'+miloSVG("calm")+'</div>'
+  +'<div class="bubble" style="margin-top:14px">Hi, I’m Milo. I migrate for a living — so I count border days obsessively.<small>Schengen, tax lines, visas. I’ll warn you before you cross one.</small></div>'
+  +'<div style="text-align:center;margin-top:22px"><div class="big" style="font-size:30px">Daybound</div><div class="muted" style="font-size:14px;margin-top:3px">Country days, counted the way each rule counts them.</div></div>'
+  +'<button class="cta" data-next style="margin-top:auto">Count my days →</button>'
+  +'<button class="ghost" data-goto="home">I already track — skip to my counters</button></div>';}},
+
+{id:"goal",phase:"Onboarding · 2 of 5",title:"Goal quiz — one tap, four use cases",rail:"Goal quiz",railSub:"Segments the whole funnel",
+ note:"<p>The single most valuable tap in the app. It <b>segments the user</b> (Schengen nomad / tax expat / visa holder / curious) so the insight, paywall copy and first counter are all personal. Try switching — the rest of the prototype re-personalises.</p><ul><li>Single-tap advance, no Continue button (Duolingo pattern).</li><li>4 options: inside Hick's 3–5 sweet spot.</li></ul>",
+ metric:["89%","of trials start on day 0 — the quiz-to-paywall path must complete in the first session."],
+ motion:"Cards press down with a spring tick; the chosen card lifts as the next screen slides in — cause and effect stay visually linked.",
+ render:function(){
+  var opts=[["schengen","🇪🇺","Stay legal in Schengen","The 90-in-180 rolling rule"],["tax","🧾","Watch the 183-day tax line","Residency thresholds, any country"],["visa","🛂","Never overstay my visa","ESTA, e-visas, entry stamps"],["curious","🧭","Just show me my year","Countries, days abroad, no rules yet"]];
+  return '<div class="stagger" style="display:flex;flex-direction:column;flex:1"><div class="progress"><i style="width:25%"></i></div>'
+  +'<div style="display:flex;gap:12px;align-items:flex-end"><div>'+miloSVG("calm",true)+'</div><div class="bubble" style="flex:1">What are we counting?<small>Pick one — you can add more later.</small></div></div>'
+  +'<div>'+opts.map(function(o){return '<button class="opt'+(state.persona===o[0]?" on":"")+'" data-persona="'+o[0]+'" data-advance="1"><span class="ic">'+o[1]+'</span><span><b>'+o[2]+'</b><span>'+o[3]+'</span></span><span class="tick">✓</span></button>';}).join("")+'</div>'
+  +'<p class="muted" style="font-size:13px;text-align:center;margin-top:auto;padding-top:16px">No account. Your trips never leave this phone.</p></div>';}},
+
+{id:"where",phase:"Onboarding · 3 of 5",title:"Where are you — seed the first counter",rail:"Where are you",railSub:"First real data point",
+ note:"<p>One question, chips not a keyboard. This seeds the first counter so the insight screen can show <b>a real number about the user</b>, not a generic claim. Location permission is <b>not</b> asked here — it comes later, in context, after trust exists.</p><ul><li>“Since when” uses coarse buckets; precision comes from trip import later.</li><li>Every answer visibly changes the next screen — cheap questions, honest exchange.</li></ul>",
+ motion:"Chips pop with overshoot; Milo tilts toward the selected chip. Progress bar springs to 50%.",
+ render:function(){
+  var places=["🇪🇸 Spain","🇸🇬 Singapore","🇦🇪 UAE","🇺🇸 United States","🇮🇳 India","🌍 Somewhere else"];
+  var since=["This week","This month","1–3 months ago","Longer"];
+  return '<div class="stagger" style="display:flex;flex-direction:column;flex:1"><div class="progress"><i style="width:50%"></i></div>'
+  +'<div style="display:flex;gap:12px;align-items:flex-end"><div>'+miloSVG("calm",true)+'</div><div class="bubble" style="flex:1">Where are you right now?</div></div>'
+  +'<div class="chips" data-chipgroup>'+places.map(function(p,i){return '<button class="chip'+(i===0?" on":"")+'" data-chip>'+p+'</button>';}).join("")+'</div>'
+  +'<div class="bubble" style="margin-top:26px">And you arrived…</div>'
+  +'<div class="chips" data-chipgroup>'+since.map(function(s,i){return '<button class="chip'+(i===2?" on":"")+'" data-chip>'+s+'</button>';}).join("")+'</div>'
+  +'<button class="cta" data-next style="margin-top:auto">That’s me →</button></div>';}},
+
+{id:"pain",phase:"Onboarding · 4 of 5",title:"Current pain — name the enemy",rail:"Tracking pain",railSub:"Spreadsheet vs memory",
+ note:"<p>Cal AI-style commitment question. Naming the current method (“a spreadsheet I forget to update”) makes the status quo feel broken <b>right before</b> the insight and paywall. It also tells us which import to offer first: photos, calendar, or manual.</p><ul><li>Answers map to a feature: spreadsheet → CSV import, photos → photo-history backfill.</li><li>Still one decision, still one tap.</li></ul>",
+ motion:"Milo's brow drops on “I just guess” — a tiny concerned beat that foreshadows the alert system.",
+ render:function(){
+  var opts=[["📊","A spreadsheet","That I forget to update"],["🧠","Mental maths","Stamps, memory, hope"],["📱","Another app","It counts days wrong"],["🤷","I just guess","And slightly panic at borders"]];
+  return '<div class="stagger" style="display:flex;flex-direction:column;flex:1"><div class="progress"><i style="width:75%"></i></div>'
+  +'<div style="display:flex;gap:12px;align-items:flex-end"><div>'+miloSVG("concerned",true)+'</div><div class="bubble" style="flex:1">How do you count today?<small>Be honest. I won’t judge. Much.</small></div></div>'
+  +'<div>'+opts.map(function(o,i){return '<button class="opt'+(i===0?" on":"")+'" data-pick data-advance="1"><span class="ic">'+o[0]+'</span><span><b>'+o[1]+'</b><span>'+o[2]+'</span></span><span class="tick">✓</span></button>';}).join("")+'</div></div>';}},
+
+{id:"insight",phase:"Onboarding · 5 of 5",title:"Personalised insight — the “oh” moment",rail:"Your number",railSub:"Personalised result",
+ note:"<p>The payoff screen: <b>their number, their deadline</b>, counted up in front of them. This is what the paywall sells protection for — the user has already felt the value before money is mentioned.</p><ul><li>Rule named beside the number (rivals hide it; 1-star reviews complain days are counted wrong).</li><li>Safe-until date, not just a total — a date is actionable, a total is trivia.</li></ul>",
+ metric:["+23%","trial starts when the paywall follows a personal result + trial timeline (Blinkist A/B)."],
+ motion:"Ring sweeps on a spring, number counts up, Milo celebrates once — then settles. Rare celebration = it still means something.",
+ render:function(){var p=P();return '<div class="stagger" style="display:flex;flex-direction:column;flex:1"><div class="progress"><i style="width:100%"></i></div>'
+  +'<div class="kicker" style="text-align:center">'+p.rule+'</div>'
+  +ring(p.used,p.limit,p.left,p.unit)
+  +'<div class="bubble" style="margin-top:6px">'+p.insight+'</div>'
+  +'<div style="display:flex;gap:10px;margin-top:14px"><div class="card" style="flex:1;padding:13px"><div class="kicker">Safe until</div><b style="font-size:14.5px">'+p.safe.replace(/^Safe until |^You cross 183 days on |^Leave the US by /,"")+'</b></div>'
+  +'<div class="card" style="flex:1;padding:13px"><div class="kicker">Earn days back</div><b style="font-size:14.5px">'+p.earn+'</b></div></div>'
+  +'<button class="cta amber" data-next style="margin-top:auto">Keep me legal →</button></div>';}},
+
+{id:"paywall",phase:"Paywall",title:"Paywall — annotated structure",rail:"Paywall",railSub:"Trial timeline + 2 plans",
+ note:"<p>Hard paywall at peak motivation, softened by an exit drawer. Numbered annotations match the research panel below.</p><ul><li><b>①</b> Headline sells the outcome for <i>this</i> persona, not “Go Premium”.</li><li><b>②</b> Trial timeline replaces the feature list — removes surprise-charge fear.</li><li><b>③</b> Annual pre-selected, per-week anchor; monthly is the decoy. No ladder.</li><li><b>④</b> ✕ opens the free-counter drawer instead of losing the install.</li></ul>",
+ metric:["10.7% vs 2.1%","download-to-paid by day 35: hard paywall after quiz vs freemium (RevenueCat 2026)."],
+ motion:"Plans spring-scale on select; CTA breathes once, then stops. No pulsing forever — habituation applies to sales pressure too.",
+ render:function(){var p=P();var yearly=state.plan==="yearly";
+  return '<button class="xbtn" data-drawer aria-label="Close paywall">✕</button>'
+  +'<div class="stagger" style="display:flex;flex-direction:column;flex:1">'
+  +'<div class="milo-wrap" style="padding:0">'+miloSVG("calm",true).replace('class="milo','style="width:64px" class="milo')+'</div>'
+  +'<h2 class="big" style="font-size:23px;text-align:center;line-height:1.15">Never miscount<br>'+(state.persona==="schengen"?"Schengen":state.persona==="tax"?"the tax line":state.persona==="visa"?"a visa":"a border")+' again<span class="anno-dot">1</span></h2>'
+  +'<div class="timeline"><div class="tl"><i></i><b>Today</b>Full access, free</div><div class="tl hot"><i></i><b>Day 5</b>Milo reminds you</div><div class="tl"><i></i><b>Day 7</b>Charged, cancel anytime</div></div>'
+  +'<div style="text-align:center" class="muted"><span style="font-size:12.5px">7-day free trial timeline</span><span class="anno-dot">2</span></div>'
+  +'<button class="plan'+(yearly?" on":"")+'" data-plan="yearly"><span class="badge">BEST VALUE · SAVE 52%</span><span class="radio"></span><span style="flex:1"><b>Yearly</b><br><span class="muted" style="font-size:13px">$39.99 / year after trial</span></span><span style="text-align:right"><b style="font-size:19px">$0.77</b><br><span class="muted" style="font-size:12px">per week</span></span></button>'
+  +'<button class="plan'+(!yearly?" on":"")+'" data-plan="monthly"><span class="radio"></span><span style="flex:1"><b>Monthly</b><br><span class="muted" style="font-size:13px">Flexible, cancel anytime</span></span><span style="text-align:right"><b style="font-size:19px">$6.99</b><br><span class="muted" style="font-size:12px">per month</span></span></button>'
+  +'<div style="text-align:right"><span class="anno-dot">3</span></div>'
+  +'<div><div class="benefit"><span class="ck">✓</span><span>Unlimited counters — Schengen, tax, visa, custom</span></div>'
+  +'<div class="benefit"><span class="ck">✓</span><span>Leave-by alerts at 14, 7 and 2 days</span></div>'
+  +'<div class="benefit"><span class="ck">✓</span><span>Accountant-ready PDF &amp; CSV export</span></div></div>'
+  +'<button class="cta amber" data-next style="margin-top:auto">Start my free week</button>'
+  +'<div style="display:flex;justify-content:center;gap:16px;margin-top:10px;font-size:12.5px" class="muted"><span>No charge today</span><span>·</span><button data-toast="Restore: nothing to restore in this prototype" style="background:none;border:0;color:#5b7a99;font-weight:600;padding:2px;min-height:32px">Restore purchases</button><span>·</span><span>Terms</span></div>'
+  +'<div style="text-align:center"><span class="muted" style="font-size:12px">Tap ✕ to see the exit drawer</span><span class="anno-dot">4</span></div>'
+  +'</div>'
+  +(state.drawer?'<div class="drawer"><div class="sheet"><div class="grab"></div>'+miloSVG("calm",true)
+    +'<h3 class="big" style="font-size:21px;margin:8px 0 6px">Not yet? Keep one counter free.</h3>'
+    +'<p class="muted" style="font-size:14.5px;line-height:1.5;margin:0 0 16px">Your '+p.rule+' counter, manual trip logging and leave-by date — free forever. No card, no countdown.</p>'
+    +'<button class="cta" data-free>Use my free counter</button>'
+    +'<button class="ghost" data-drawer-close>Actually, show me the trial again</button></div></div>':"");}},
+
+{id:"home",phase:"Core app",title:"Home — every counter, one glance",rail:"Home dashboard",railSub:"Counters + safe-until",
+ note:"<p>The daily-open screen. Milo's mood summarises the nearest limit before any number is read; each counter shows <b>days left + the date that matters</b>. This is also the widget, mirrored.</p><ul><li>Free mode: one counter live, the rest show the upgrade path in context (limit paywall).</li><li>Tap a counter — the ring grows into the detail screen (shared element).</li></ul>",
+ motion:"Bars sweep in staggered; Milo's mood is data-driven — concerned under 14 days, calm otherwise.",
+ render:function(){var p=P();var mood=p.left<=43?"concerned":"calm";
+  return '<div class="stagger has-tabs" style="display:flex;flex-direction:column;flex:1">'
+  +'<div style="display:flex;justify-content:space-between;align-items:center"><div><div class="kicker">Mon 28 Dec 2026</div><div class="big" style="font-size:24px">You’re in '+p.where+'</div></div><div>'+miloSVG(mood,true)+'</div></div>'
+  +'<div class="bubble" style="margin-top:8px;font-size:15px">'+p.safe+'.<small>'+p.earn+'.</small></div>'
+  +p.counters.map(function(c,i){var locked=state.freeMode&&i>0;
+    return '<button class="card counter" data-goto="'+(locked?"paywall":"detail")+'"><span class="row"><b style="font-size:15.5px">'+c.name+(locked?' 🔒':"")+'</b><span class="pill '+c.cls+'">'+(locked?"Pro":c.pill)+'</span></span>'
+    +'<span class="bar '+(c.cls==="warn"?"warn":"")+'" style="display:block;margin:11px 0 8px"><i data-w="'+pct(c.used,c.limit)+'" style="width:0"></i></span>'
+    +'<span class="row"><span class="muted" style="font-size:13px">'+c.used+" of "+c.limit+' days</span><span class="muted" style="font-size:13px">'+c.sub+'</span></span></button>';}).join("")
+  +(state.freeMode?'<p class="muted" style="font-size:13px;text-align:center;margin-top:14px">Free plan · 1 counter. Tap a locked counter to see the limit paywall.</p>':"")
+  +'</div>'+tabbar("home");}},
+
+{id:"detail",phase:"Core app",title:"Counter detail — the rule, in plain words",rail:"Counter detail",railSub:"Ring + rule explained",
+ note:"<p>Trust screen. The exact counting rule is <b>shown beside the number</b> — entry/exit days, rolling windows, midnight rules — because rivals' 1-star reviews say “counts days wrong” and users can't verify. We make verification the feature.</p><ul><li>Earn-days-back date answers the real question: “when can I come back?”</li><li>“What if I stay 10 more days?” planner = the feature people screenshot and share.</li></ul>",
+ motion:"Shared-element ring: same ring as Home, grown. Numbers count, never jump-cut.",
+ render:function(){var p=P();return '<div class="stagger has-tabs" style="display:flex;flex-direction:column;flex:1">'
+  +'<button class="ghost" data-goto="home" style="text-align:left;padding:4px 0;width:auto">← All counters</button>'
+  +'<div class="kicker" style="text-align:center">'+p.rule+'</div>'
+  +ring(p.used,p.limit,p.left,p.unit)
+  +'<div style="display:flex;gap:10px"><div class="card" style="flex:1;padding:13px;text-align:center"><div class="kicker">Used</div><b style="font-size:19px">'+p.used+" / "+p.limit+'</b></div>'
+  +'<div class="card" style="flex:1;padding:13px;text-align:center"><div class="kicker">Leave / cross</div><b style="font-size:14px">'+p.safe.replace(/^Safe until |^You cross 183 days on |^Leave the US by /,"")+'</b></div></div>'
+  +'<div class="card" style="margin-top:12px"><div class="kicker">How this rule counts</div><p style="margin:7px 0 0;font-size:14.5px;line-height:1.55">'+p.ruleText+'</p></div>'
+  +'<button class="cta" data-toast="Planner: +10 days → still legal, 19 left" style="margin-top:16px">What if I stay 10 more days?</button>'
+  +'</div>'+tabbar("detail");}},
+
+{id:"trips",phase:"Core app",title:"Timeline — log once, every counter updates",rail:"Trips timeline",railSub:"Add trip flow",
+ note:"<p>One trip log feeds every counter — log Spain once and Schengen, Spanish tax and days-abroad all recount. Manual first (free floor), then photo-history and calendar backfill as Pro accelerators. GPS auto-tracking is a later, opt-in layer.</p><ul><li>Try “+ Add trip” — Milo celebrates a log that keeps you legal.</li><li>Overlaps merge visibly; same-day border hops count once, never twice.</li></ul>",
+ motion:"New trip springs into the timeline, counters recount with a tick — cross-modal feedback on the core action.",
+ render:function(){var p=P();var trips=p.trips.slice();
+  if(state.addedTrip)trips.unshift(["🇮🇹 Italy","2 – 9 Jan 2027","8 days · planned · still legal ✓"]);
+  return '<div class="stagger has-tabs" style="display:flex;flex-direction:column;flex:1">'
+  +'<div style="display:flex;justify-content:space-between;align-items:center"><div class="big" style="font-size:24px">Your trips</div><button class="chip on" data-addtrip>+ Add trip</button></div>'
+  +'<p class="muted" style="font-size:13.5px;margin:6px 0 4px">One log. Every counter recounts instantly.</p>'
+  +trips.map(function(t,i){return '<div class="trip"><div class="rail-dot"><div class="rd"></div>'+(i<trips.length-1?'<div class="rl"></div>':"")+'</div>'
+    +'<div class="card" style="flex:1;padding:13px 15px"><b style="font-size:15px">'+t[0]+'</b><div class="muted" style="font-size:13px;margin-top:2px">'+t[1]+' · '+t[2]+'</div></div></div>';}).join("")
+  +'<button class="ghost" data-toast="Photo backfill: Pro feature in the MVP plan">Rebuild history from photos →</button>'
+  +'</div>'+tabbar("trips");}},
+
+{id:"alerts",phase:"Core app",title:"Alerts + widget — Milo watches so you don't",rail:"Alerts & widget",railSub:"14 / 7 / 2-day warnings",
+ note:"<p>The retention engine. A day counter you must remember to open is a spreadsheet; one that <b>warns you at 14, 7 and 2 days</b> and sits on the home screen becomes infrastructure — and the reason the subscription renews.</p><ul><li>Notification permission is asked here, in context, with the benefit named — never on first launch.</li><li>Widget = the home dashboard's nearest limit, glanceable.</li></ul>",
+ metric:["27% vs 9%","year-1 retention, annual vs monthly plans — alerts + widget are how annual earns its renewal."],
+ motion:"Toggles spring; the widget preview updates live as you flip them.",
+ render:function(){var p=P();var a=state.alerts;
+  function row(key,t,s){return '<div class="card" style="display:flex;gap:12px;align-items:center;margin-top:11px;padding:14px 16px"><div style="flex:1"><b style="font-size:15px">'+t+'</b><div class="muted" style="font-size:13px;margin-top:2px">'+s+'</div></div><button class="switch'+(a[key]?" on":"")+'" data-alert="'+key+'" aria-label="Toggle '+t+'"></button></div>';}
+  return '<div class="stagger has-tabs" style="display:flex;flex-direction:column;flex:1">'
+  +'<div class="big" style="font-size:24px">Milo’s watch</div>'
+  +'<div class="widget" style="margin-top:14px"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div><div style="font-size:12px;opacity:.75;letter-spacing:.1em">DAYBOUND WIDGET</div><div class="big" style="font-size:34px;margin-top:4px">'+p.left+' days</div><div style="font-size:13.5px;opacity:.9">'+p.unit+'</div><div style="font-size:13px;opacity:.75;margin-top:5px">'+p.safe+'</div></div><div>'+miloSVG(p.left<=43?"concerned":"calm",true)+'</div></div></div>'
+  +row("limit","Leave-by warnings","14, 7 and 2 days before any limit")
+  +row("weekly","Weekly Milo report","Every Monday: where you stand")
+  +row("trip","Trip check-ins","“Still in "+p.where+"?” when a trip should have ended")
+  +'</div>'+tabbar("alerts");}},
+
+{id:"export",phase:"Core app",title:"Export — the accountant moment",rail:"Export report",railSub:"PDF / CSV for advisers",
+ note:"<p>The highest-intent Pro feature: a clean day-count report for a tax adviser, immigration lawyer or HR. It's also the <b>limit-paywall trigger</b> for free users — the moment of need is the moment of sale.</p><ul><li>Works even after cancelling. Your history is never hostage — say it on the paywall.</li><li>Try it: the button downloads a real sample CSV of this persona's trips.</li></ul>",
+ motion:"Milo flies the route while the report renders — occupied time instead of a spinner.",
+ render:function(){var p=P();return '<div class="stagger has-tabs" style="display:flex;flex-direction:column;flex:1">'
+  +'<div class="big" style="font-size:24px">Export report</div>'
+  +'<div class="milo-wrap" style="margin-top:8px">'+miloSVG("celebrate")+'</div>'
+  +'<div class="bubble" style="font-size:15px">Your year, adviser-ready. Every trip, every rule, every count — with the counting method stated.</div>'
+  +'<div class="card" style="margin-top:16px"><div class="kicker">Report preview · 2026</div>'
+  +p.counters.map(function(c){return '<div style="display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed #e2eefb;font-size:14px"><span>'+c.name+'</span><b>'+c.used+" / "+c.limit+' days</b></div>';}).join("")
+  +'<div class="muted" style="font-size:12.5px;margin-top:9px">Estimates only — not tax or immigration advice.</div></div>'
+  +'<button class="cta" data-export style="margin-top:16px">Download CSV report</button>'
+  +'<button class="ghost" data-toast="PDF export ships in the MVP; CSV works here">PDF for my accountant →</button>'
+  +'</div>'+tabbar("export");}}
+];
+
+/* ================= rendering ================= */
+var host=document.getElementById("screenHost"), rail=document.getElementById("rail"),
+    noteCard=document.getElementById("noteCard"), dots=document.getElementById("dots");
+var GROUPS=[["Onboarding",0,5],["Paywall",5,6],["Core app",6,11]];
+
+function buildRail(){
+  rail.innerHTML=GROUPS.map(function(g){
+    var h='<h3>'+g[0]+'</h3>';
+    for(var i=g[1];i<g[2];i++){var s=SCREENS[i];
+      h+='<button class="step" data-idx="'+i+'"><span class="dot">'+(i+1)+'</span><span><span class="t">'+s.rail+'</span><br><span class="s">'+s.railSub+'</span></span></button>';}
+    return h;
+  }).join("");
+  dots.innerHTML=SCREENS.map(function(){return "<i></i>";}).join("");
+}
+function animateNums(){
+  host.querySelectorAll("[data-count]").forEach(function(el){
+    var target=+el.getAttribute("data-count"),t0=null;
+    function step(ts){if(!t0)t0=ts;var k=Math.min(1,(ts-t0)/900);k=1-Math.pow(1-k,3);
+      el.textContent=Math.round(target*k);if(k<1)requestAnimationFrame(step);}
+    requestAnimationFrame(step);
+  });
+  requestAnimationFrame(function(){requestAnimationFrame(function(){
+    host.querySelectorAll(".ring-fg").forEach(function(r){r.style.strokeDashoffset=r.getAttribute("data-off");});
+    host.querySelectorAll("[data-w]").forEach(function(b){b.style.width=b.getAttribute("data-w")+"%";});
+  });});
+}
+function showToast(msg){
+  var old=host.querySelector(".toast");if(old)old.remove();
+  var t=document.createElement("div");t.className="toast";t.textContent=msg;
+  document.getElementById("phone").appendChild(t);
+  setTimeout(function(){t.remove();},2600);
+}
+function render(dir){
+  var s=SCREENS[state.idx];
+  host.innerHTML='<div class="screen '+(dir<0?"enter-back":"enter-fwd")+'">'+s.render()+'</div>';
+  animateNums();
+  rail.querySelectorAll(".step").forEach(function(el,i){
+    el.classList.toggle("on",i===state.idx);
+    el.classList.toggle("done",i<state.idx);
+  });
+  dots.querySelectorAll("i").forEach(function(d,i){d.classList.toggle("on",i===state.idx);});
+  document.getElementById("prevBtn").disabled=state.idx===0;
+  document.getElementById("nextBtn").disabled=state.idx===SCREENS.length-1;
+  noteCard.className="notecard swap";
+  noteCard.innerHTML='<div class="phase">'+s.phase+' · screen '+(state.idx+1)+' of '+SCREENS.length+'</div><h2>'+s.title+'</h2>'+s.note
+    +(s.metric?'<div class="metric"><div class="v">'+s.metric[0]+'</div><div class="d">'+s.metric[1]+'</div></div>':"")
+    +'<div class="motion"><b>Motion</b><span>'+s.motion+'</span></div>';
+}
+function go(idx){idx=Math.max(0,Math.min(SCREENS.length-1,idx));
+  var dir=idx>=state.idx?1:-1;state.idx=idx;state.drawer=false;render(dir);}
+function goId(id){for(var i=0;i<SCREENS.length;i++)if(SCREENS[i].id===id){go(i);return;}}
+
+/* personas */
+var pWrap=document.getElementById("personas");
+Object.keys(PERSONAS).forEach(function(k){
+  var b=document.createElement("button");b.className="pchip"+(k===state.persona?" on":"");
+  b.textContent=PERSONAS[k].label;b.setAttribute("data-persona-chip",k);pWrap.appendChild(b);
+});
+function setPersona(k){state.persona=k;
+  pWrap.querySelectorAll(".pchip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-persona-chip")===k);});
+  render(1);
+}
+
+/* global clicks */
+document.addEventListener("click",function(e){
+  var t=e.target.closest("[data-next],[data-goto],[data-idx],[data-persona],[data-persona-chip],[data-plan],[data-drawer],[data-drawer-close],[data-free],[data-chip],[data-pick],[data-alert],[data-addtrip],[data-export],[data-toast]");
+  if(!t)return;
+  if(t.hasAttribute("data-persona-chip")){setPersona(t.getAttribute("data-persona-chip"));return;}
+  if(t.hasAttribute("data-idx")){go(+t.getAttribute("data-idx"));return;}
+  if(t.hasAttribute("data-goto")){goId(t.getAttribute("data-goto"));
+    if(t.closest(".sec-head"))document.getElementById("phone").scrollIntoView({behavior:"smooth",block:"center"});return;}
+  if(t.hasAttribute("data-persona")){state.persona=t.getAttribute("data-persona");
+    pWrap.querySelectorAll(".pchip").forEach(function(c){c.classList.toggle("on",c.getAttribute("data-persona-chip")===state.persona);});
+    setTimeout(function(){go(state.idx+1);},340);render(1);return;}
+  if(t.hasAttribute("data-pick")){setTimeout(function(){go(state.idx+1);},340);return;}
+  if(t.hasAttribute("data-chip")){var g=t.parentElement;
+    g.querySelectorAll(".chip").forEach(function(c){c.classList.remove("on");});t.classList.add("on");return;}
+  if(t.hasAttribute("data-plan")){state.plan=t.getAttribute("data-plan");render(1);return;}
+  if(t.hasAttribute("data-drawer")){state.drawer=true;render(1);return;}
+  if(t.hasAttribute("data-drawer-close")){state.drawer=false;render(-1);return;}
+  if(t.hasAttribute("data-free")){state.freeMode=true;state.drawer=false;goId("home");
+    setTimeout(function(){showToast("Free counter active — Milo is watching");},450);return;}
+  if(t.hasAttribute("data-alert")){var k=t.getAttribute("data-alert");
+    state.alerts[k]=!state.alerts[k];t.classList.toggle("on",state.alerts[k]);return;}
+  if(t.hasAttribute("data-addtrip")){if(!state.addedTrip){state.addedTrip=true;render(1);
+    setTimeout(function(){showToast("Italy logged — still legal ✓");},350);}else showToast("Already added in this prototype");return;}
+  if(t.hasAttribute("data-export")){exportCSV();return;}
+  if(t.hasAttribute("data-toast")){showToast(t.getAttribute("data-toast"));return;}
+  if(t.hasAttribute("data-next")){if(SCREENS[state.idx].id==="paywall")state.freeMode=false;go(state.idx+1);return;}
+});
+document.getElementById("prevBtn").addEventListener("click",function(){go(state.idx-1);});
+document.getElementById("nextBtn").addEventListener("click",function(){go(state.idx+1);});
+document.addEventListener("keydown",function(e){
+  if(e.key==="ArrowRight")go(state.idx+1);
+  if(e.key==="ArrowLeft")go(state.idx-1);
+});
+function exportCSV(){
+  var p=P(),rows=[["Daybound sample report","",""],["Counter","Days used","Limit"]];
+  p.counters.forEach(function(c){rows.push([c.name,c.used,c.limit]);});
+  rows.push([]);rows.push(["Trip","Dates","Notes"]);
+  p.trips.forEach(function(t){rows.push(t);});
+  rows.push([]);rows.push(["Estimates only - not tax or immigration advice","",""]);
+  var csv=rows.map(function(r){return r.map(function(c){return '"'+String(c).replace(/"/g,'""')+'"';}).join(",");}).join("\n");
+  var a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));
+  a.download="daybound-sample-report.csv";a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},2000);
+  showToast("CSV downloaded — real file, sample data");
+}
+
+/* ================= avatar lab ================= */
+var MOODS={
+  calm:["Idle / calm","All clear. 29 Schengen days in hand."],
+  concerned:["Concerned","14 days left. Leave by 26 Jan — want flight ideas?"],
+  celebrate:["Celebrating","Trip logged and still legal. Nicely flown."],
+  guiding:["Guiding","What are we counting? Pick one, I’ll do the maths."]
+};
+var labMilo=document.getElementById("labMilo"),labSay=document.getElementById("labSay"),moodBtns=document.getElementById("moodBtns");
+function setMood(m){
+  labMilo.innerHTML=miloSVG(m==="guiding"?"calm":m);
+  labMilo.querySelector(".milo").style.width="210px";
+  labSay.textContent=MOODS[m][1];
+  moodBtns.querySelectorAll(".moodbtn").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-mood")===m);});
+}
+Object.keys(MOODS).forEach(function(m){
+  var b=document.createElement("button");b.className="moodbtn";b.textContent=MOODS[m][0];
+  b.setAttribute("data-mood",m);b.addEventListener("click",function(){setMood(m);});moodBtns.appendChild(b);
+});
+setMood("calm");
+
+/* ================= decisions ================= */
+var DECISIONS=[
+ ["Name: Daybound","Working name, ASO title “Country Days Tracker: Schengen & Tax”. Alternatives welcome — name is cheap to change now, expensive later."],
+ ["Milo the swallow as guide","Migratory bird = borders + knowing when to leave. Four mood states, speech-bubble onboarding, rare celebrations."],
+ ["Paywall: quiz → insight → hard paywall","7-day trial, $39.99/yr pre-selected ($0.77/week) + $6.99/mo anchor, trial timeline, exit drawer to a free counter."],
+ ["Free floor: 1 counter forever","Manual logging + leave-by date free. Pro = unlimited counters, alerts, widget, export, photo backfill."],
+ ["100% on-device, no account","Privacy as the spin vs Bounded. GPS auto-tracking later, opt-in only. Export works after cancelling."],
+ ["MVP scope, then iterate","Onboarding + paywall (StoreKit testing, no Apple account yet), counters with presets, trip log, alerts, widget, CSV/PDF export. Ship, measure trial starts, iterate weekly."]
+];
+var decWrap=document.getElementById("decisions"),decState=DECISIONS.map(function(){return null;});
+function renderDecisions(){
+  decWrap.innerHTML=DECISIONS.map(function(d,i){
+    return '<div class="dec"><div><b>'+(i+1)+'. '+d[0]+'</b><p>'+d[1]+'</p></div>'
+    +'<div class="seg"><button data-dec="'+i+'" data-val="good" class="'+(decState[i]==="good"?"on-good":"")+'">✓ Looks good</button>'
+    +'<button data-dec="'+i+'" data-val="revisit" class="'+(decState[i]==="revisit"?"on-revisit":"")+'">Revisit</button></div></div>';
+  }).join("");
+  var good=decState.filter(function(x){return x==="good";}).length;
+  document.getElementById("decCount").textContent=good+" of "+DECISIONS.length+" approved"
+    +(good===DECISIONS.length?" — ready to build the MVP 🎉":"");
+}
+decWrap.addEventListener("click",function(e){
+  var b=e.target.closest("[data-dec]");if(!b)return;
+  decState[+b.getAttribute("data-dec")]=b.getAttribute("data-val");renderDecisions();
+});
+renderDecisions();
+
+buildRail();render(1);
+</script>
+</body>
+</html>

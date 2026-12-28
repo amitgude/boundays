@@ -51,8 +51,8 @@ struct MiloView: View {
         ZStack {
             tail
             feet
-            wing(left: true, raise: pose.leftWing)
             body_
+            wing(left: true, raise: pose.leftWing)
             wing(left: false, raise: pose.rightWing)
             head(pose: pose)
             scarf
@@ -60,16 +60,17 @@ struct MiloView: View {
         .frame(width: canvas, height: canvas)
     }
 
+    /// Two long forked streamers trailing to the lower left.
     private var tail: some View {
         ZStack {
             TailFeatherShape().fill(Palette.Milo.backShade)
                 .overlay(TailFeatherShape().stroke(outline, lineWidth: 2.5))
-                .frame(width: 96, height: 44)
-                .position(x: 48, y: 168)
+                .frame(width: 92, height: 30)
+                .position(x: 46, y: 168)
             TailFeatherShape().fill(Palette.Milo.back)
                 .overlay(TailFeatherShape().stroke(outline, lineWidth: 2.5))
-                .frame(width: 80, height: 36)
-                .position(x: 58, y: 160)
+                .frame(width: 74, height: 28)
+                .position(x: 56, y: 174)
         }
     }
 
@@ -92,12 +93,13 @@ struct MiloView: View {
         ZStack {
             Ellipse().fill(Palette.Milo.back)
                 .overlay(Ellipse().stroke(outline, lineWidth: 3))
-                .frame(width: 112, height: 108)
+                .frame(width: 88, height: 112)
             Ellipse().fill(Palette.Milo.cream)
-                .frame(width: 74, height: 88)
-                .offset(x: 2, y: 8)
+                .frame(width: 56, height: 90)
+                .offset(x: 3, y: 8)
         }
-        .position(x: 100, y: 128)
+        .rotationEffect(.degrees(-10))
+        .position(x: 100, y: 130)
     }
 
     private func wing(left: Bool, raise: Double) -> some View {
@@ -105,25 +107,25 @@ struct MiloView: View {
             .fill(Palette.Milo.back)
             .overlay(WingShape().stroke(outline, lineWidth: 3))
             .overlay(
-                WingShape().fill(Palette.Milo.backShade.opacity(0.55))
-                    .scaleEffect(0.55, anchor: .top)
-                    .offset(x: left ? -2 : 2)
+                WingShape().fill(Palette.Milo.backShade.opacity(0.6))
+                    .scaleEffect(x: 0.5, y: 0.7, anchor: .top)
+                    .offset(x: left ? 2 : -2)
             )
-            .frame(width: 46, height: 84)
+            .frame(width: 34, height: 82)
             .scaleEffect(x: left ? 1 : -1)
-            .rotationEffect(.degrees(left ? raise : -raise), anchor: .top)
-            .position(x: left ? 52 : 148, y: 150)
+            .rotationEffect(.degrees(raise * (left ? 1 : -1)), anchor: .top)
+            .position(x: left ? 66 : 134, y: 148)
     }
 
     private func head(pose: MiloMood.Pose) -> some View {
         ZStack {
             Circle().fill(Palette.Milo.back)
                 .overlay(Circle().stroke(outline, lineWidth: 3))
-                .frame(width: 106, height: 106)
+                .frame(width: 98, height: 98)
                 .position(x: 100, y: 68)
             // Cream cheeks
-            Ellipse().fill(Palette.Milo.cream).frame(width: 36, height: 32).position(x: 70, y: 86)
-            Ellipse().fill(Palette.Milo.cream).frame(width: 36, height: 32).position(x: 130, y: 86)
+            Ellipse().fill(Palette.Milo.cream).frame(width: 36, height: 32).position(x: 73, y: 86)
+            Ellipse().fill(Palette.Milo.cream).frame(width: 36, height: 32).position(x: 127, y: 86)
             // Rust throat
             Ellipse().fill(Palette.Milo.throat).frame(width: 62, height: 44).position(x: 100, y: 100)
             eyes(pose: pose)
@@ -134,7 +136,7 @@ struct MiloView: View {
 
     private func eyes(pose: MiloMood.Pose) -> some View {
         ZStack {
-            ForEach([78.0, 122.0], id: \.self) { x in
+            ForEach([80.0, 120.0], id: \.self) { x in
                 ZStack {
                     Circle().fill(.white).frame(width: 27, height: 27)
                         .overlay(Circle().stroke(outline.opacity(0.35), lineWidth: 1.5))
@@ -157,14 +159,17 @@ struct MiloView: View {
     }
 
     private func brows(_ worry: Double) -> some View {
-        ZStack {
-            BrowShape().stroke(outline.opacity(0.7), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                .frame(width: 16, height: 7)
-                .position(x: 78, y: 44)
-            BrowShape().stroke(outline.opacity(0.7), style: StrokeStyle(lineWidth: 2.5, lineCap: .round))
-                .frame(width: 16, height: 7)
+        let lift = -4 * worry   // brows rise as worry grows
+        return ZStack {
+            BrowShape().stroke(outline.opacity(0.85), style: StrokeStyle(lineWidth: 3.2, lineCap: .round))
+                .frame(width: 20, height: 9)
+                .rotationEffect(.degrees(-12 * worry))
+                .position(x: 80, y: 47 + lift)
+            BrowShape().stroke(outline.opacity(0.85), style: StrokeStyle(lineWidth: 3.2, lineCap: .round))
+                .frame(width: 20, height: 9)
                 .scaleEffect(x: -1)
-                .position(x: 122, y: 44)
+                .rotationEffect(.degrees(12 * worry))
+                .position(x: 120, y: 47 + lift)
         }
         .opacity(worry)
     }
@@ -182,21 +187,28 @@ struct MiloView: View {
         }
     }
 
+    /// Thin scarf wrapped at the neck, knotted on the right with one end trailing off to the side.
     private var scarf: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Palette.Milo.scarfShade)
-                .frame(width: 12, height: 28).rotationEffect(.degrees(-6)).position(x: 108, y: 140)
-            RoundedRectangle(cornerRadius: 4, style: .continuous).fill(Palette.Milo.scarf)
-                .overlay(RoundedRectangle(cornerRadius: 4, style: .continuous).stroke(Palette.Milo.scarfShade, lineWidth: 2))
-                .frame(width: 12, height: 26).rotationEffect(.degrees(9)).position(x: 121, y: 139)
+            ScarfTrailShape().fill(Palette.Milo.scarf)
+                .overlay(ScarfTrailShape().stroke(Palette.Milo.scarfShade, lineWidth: 2))
+                .frame(width: 36, height: 16)
+                .rotationEffect(.degrees(Double(bob) * 2.5 + 38), anchor: .leading)
+                .position(x: 142, y: 119)
+            // back of the wrap, slightly higher, gives the sense of going around the neck
+            Capsule().fill(Palette.Milo.scarfShade)
+                .frame(width: 76, height: 10)
+                .rotationEffect(.degrees(-3))
+                .position(x: 100, y: 111)
             Capsule().fill(Palette.Milo.scarf)
-                .overlay(Capsule().stroke(Palette.Milo.scarfShade, lineWidth: 2.5))
-                .frame(width: 98, height: 20)
-                .rotationEffect(.degrees(-2))
-                .position(x: 100, y: 118)
-            RoundedRectangle(cornerRadius: 6, style: .continuous).fill(Palette.Milo.scarf)
-                .overlay(RoundedRectangle(cornerRadius: 6, style: .continuous).stroke(Palette.Milo.scarfShade, lineWidth: 2.5))
-                .frame(width: 19, height: 19).position(x: 114, y: 126)
+                .overlay(Capsule().stroke(Palette.Milo.scarfShade, lineWidth: 2))
+                .frame(width: 80, height: 13)
+                .rotationEffect(.degrees(-3))
+                .position(x: 100, y: 116)
+            Circle().fill(Palette.Milo.scarf)
+                .overlay(Circle().stroke(Palette.Milo.scarfShade, lineWidth: 2))
+                .frame(width: 15, height: 15)
+                .position(x: 122, y: 118)
         }
     }
 

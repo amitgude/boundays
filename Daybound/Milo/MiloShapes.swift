@@ -1,17 +1,31 @@
 import SwiftUI
 
-/// Teardrop wing, pivoting at the top-centre of its frame.
+/// Long pointed swallow wing, pivoting at the top-centre of its frame; the tip sweeps back (to the left).
 struct WingShape: Shape {
     func path(in r: CGRect) -> Path {
         var p = Path()
         let w = r.width, h = r.height
-        p.move(to: CGPoint(x: r.minX + w * 0.5, y: r.minY))
-        p.addCurve(to: CGPoint(x: r.minX + w * 0.82, y: r.maxY),
-                   control1: CGPoint(x: r.minX + w * 1.08, y: r.minY + h * 0.18),
-                   control2: CGPoint(x: r.minX + w * 1.0, y: r.minY + h * 0.72))
-        p.addCurve(to: CGPoint(x: r.minX + w * 0.5, y: r.minY),
-                   control1: CGPoint(x: r.minX + w * 0.3, y: r.minY + h * 0.82),
-                   control2: CGPoint(x: r.minX - w * 0.05, y: r.minY + h * 0.4))
+        p.move(to: CGPoint(x: r.minX + w * 0.55, y: r.minY))
+        p.addCurve(to: CGPoint(x: r.minX + w * 0.12, y: r.maxY),
+                   control1: CGPoint(x: r.minX + w * 1.05, y: r.minY + h * 0.25),
+                   control2: CGPoint(x: r.minX + w * 0.7, y: r.minY + h * 0.78))
+        p.addCurve(to: CGPoint(x: r.minX + w * 0.55, y: r.minY),
+                   control1: CGPoint(x: r.minX + w * 0.0, y: r.minY + h * 0.7),
+                   control2: CGPoint(x: r.minX + w * 0.0, y: r.minY + h * 0.2))
+        p.closeSubpath()
+        return p
+    }
+}
+
+/// Scarf end: a short ribbon with a swallow-tail notch.
+struct ScarfTrailShape: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: r.minX, y: r.minY + r.height * 0.1))
+        p.addQuadCurve(to: CGPoint(x: r.maxX, y: r.minY), control: CGPoint(x: r.midX, y: r.minY - r.height * 0.15))
+        p.addLine(to: CGPoint(x: r.maxX - r.width * 0.18, y: r.midY))
+        p.addLine(to: CGPoint(x: r.maxX, y: r.maxY))
+        p.addQuadCurve(to: CGPoint(x: r.minX, y: r.minY + r.height * 0.9), control: CGPoint(x: r.midX, y: r.maxY + r.height * 0.1))
         p.closeSubpath()
         return p
     }
