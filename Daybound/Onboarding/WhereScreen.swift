@@ -75,6 +75,7 @@ struct CountryPicker: View {
                         Spacer()
                         if country.code == selected { Image(systemName: "checkmark").foregroundStyle(Palette.sky) }
                     }
+                    .contentShape(Rectangle())
                 }
             }
             .searchable(text: $query, prompt: "Search countries")

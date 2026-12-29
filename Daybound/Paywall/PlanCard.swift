@@ -32,6 +32,7 @@ struct PlanCard: View {
             }
             .padding(.horizontal, 15)
             .padding(.vertical, 12)
+            .contentShape(Rectangle())
             .background(RoundedRectangle(cornerRadius: 20, style: .continuous).fill(selected ? Palette.amberFill : Palette.surface))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous)
                 .strokeBorder(selected ? Palette.amber : Palette.hairline, lineWidth: 2.5))

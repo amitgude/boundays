@@ -66,3 +66,47 @@ final class CounterSnapshotTests: XCTestCase {
         XCTAssertEqual(try container.mainContext.fetch(FetchDescriptor<Counter>()).count, 3)
     }
 }
+
+final class TripImpactTests: XCTestCase {
+    private let today = d(2026, 12, 28)
+    private let schengen = TripImpact.Input(title: "Schengen 90/180", rule: RulePreset.schengen90_180.rule(country: ""))
+    private let abroad = TripImpact.Input(title: "Days abroad", rule: RulePreset.daysAbroad.rule(country: "IN"))
+
+    func testPastTripShowsBeforeAndAfter() {
+        let others = [stay("FR", d(2026, 10, 9), d(2026, 10, 30))]
+        let trip = Stay(countryCode: "PT", start: d(2026, 11, 3), end: d(2026, 11, 24))
+        let impacts = TripImpact.evaluate(trip: trip, others: others, counters: [schengen, abroad], today: today)
+        XCTAssertEqual(impacts.map(\.title), ["Schengen 90/180", "Days abroad"])
+        XCTAssertEqual(impacts[0].before, 22)
+        XCTAssertEqual(impacts[0].after, 44)
+        XCTAssertFalse(impacts[0].breaks)
+    }
+
+    func testTripOutsideAnyRuleChangesNothing() {
+        let impacts = TripImpact.evaluate(trip: Stay(countryCode: "JP", start: d(2026, 11, 1), end: d(2026, 11, 5)),
+                                          others: [], counters: [schengen], today: today)
+        XCTAssertTrue(impacts.isEmpty)
+    }
+
+    func testPlannedTripThatBreaksTheLimitIsFlagged() {
+        let others = [stay("DE", d(2026, 11, 1), d(2026, 12, 28))]       // 58 days used
+        let trip = Stay(countryCode: "IT", start: d(2027, 1, 5), end: d(2027, 2, 15))   // +42 days: over 90
+        let impacts = TripImpact.evaluate(trip: trip, others: others, counters: [schengen], today: today)
+        XCTAssertEqual(impacts.first?.breaks, true)
+        XCTAssertEqual(TripImpact.verdict(impacts), "breaks Schengen 90/180")
+    }
+
+    func testPlannedTripThatFitsSaysStillLegal() {
+        let others = [stay("DE", d(2026, 11, 1), d(2026, 12, 28))]
+        let trip = Stay(countryCode: "IT", start: d(2027, 1, 5), end: d(2027, 1, 12))
+        let impacts = TripImpact.evaluate(trip: trip, others: others, counters: [schengen], today: today)
+        XCTAssertEqual(TripImpact.verdict(impacts), "still legal ✓")
+    }
+
+    func testTripTextMatchesTheWireframe() {
+        XCTAssertEqual(TripText.detail(start: d(2026, 12, 12), end: nil, today: today), "12 Dec 2026 → today · 17 days · counting")
+        XCTAssertEqual(TripText.detail(start: d(2026, 11, 3), end: d(2026, 11, 24), today: today), "3 – 24 Nov 2026 · 22 days")
+        XCTAssertEqual(TripText.detail(start: d(2026, 8, 14), end: d(2026, 10, 8), today: today, homeBase: true), "14 Aug – 8 Oct 2026 · 56 days · home base")
+        XCTAssertEqual(TripText.detail(start: d(2027, 1, 2), end: d(2027, 1, 9), today: today, verdict: "still legal ✓"), "2 – 9 Jan 2027 · 8 days · planned · still legal ✓")
+    }
+}

@@ -27,6 +27,8 @@ enum Palette {
     static let tabOn = Color(light: 0x0369A1, dark: 0x7DD3FC)
     static let tabOff = Color(light: 0x7D96B5, dark: 0x8EA0BD)
     static let tabFill = Color(light: 0xE0F2FE, dark: 0x1D3556)
+    static let tripDot = Color(hex: 0x0EA5E9)
+    static let tripRing = Color(light: 0xBAE6FD, dark: 0x1E4A6E)
     static let progressTrack = Color(light: 0xD7E9F7, dark: 0x22385A)
     static let ringTrack = Color(light: 0xE2EEFB, dark: 0x22385A)
     static let iconTile = Color(light: 0xE0F2FE, dark: 0x1D3556)

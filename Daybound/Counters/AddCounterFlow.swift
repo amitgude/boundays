@@ -62,6 +62,7 @@ struct AddCounterFlow: View {
                                 Spacer()
                                 if taken { Image(systemName: "checkmark.circle.fill").foregroundStyle(Palette.success) }
                             }
+                            .contentShape(Rectangle())
                         }
                         .disabled(taken)
                     }
@@ -120,6 +121,7 @@ struct CustomCounterForm: View {
                             Spacer()
                             Image(systemName: "chevron.right").font(.footnote).foregroundStyle(Palette.mutedInk)
                         }
+                        .contentShape(Rectangle())
                     }
                 }
                 Section("Limit") {

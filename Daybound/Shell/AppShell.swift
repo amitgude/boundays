@@ -26,7 +26,7 @@ struct AppShell: View {
                 switch tab {
                 case .home: HomeView()
                 case .counters: CountersView()
-                case .trips: ComingSoonView(tab: .trips)
+                case .trips: TripsView()
                 case .alerts: ComingSoonView(tab: .alerts)
                 case .export: ComingSoonView(tab: .export)
                 }

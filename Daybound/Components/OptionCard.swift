@@ -35,6 +35,7 @@ struct OptionCard: View {
             .padding(.horizontal, 16)
             .padding(.vertical, 14)
             .frame(maxWidth: .infinity)
+            .contentShape(Rectangle())
             .background(RoundedRectangle(cornerRadius: 18, style: .continuous).fill(selected ? Palette.selectedFill : Palette.surface))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous)
                 .strokeBorder(selected ? Palette.sky : Palette.hairline, lineWidth: 2))

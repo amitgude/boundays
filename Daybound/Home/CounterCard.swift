@@ -25,7 +25,9 @@ struct CounterCard: View {
                     .foregroundStyle(Palette.ink)
                     .multilineTextAlignment(.leading)
                 Spacer(minLength: 4)
-                if locked { Pill(text: "Pro", kind: .info) } else { Pill(text: snapshot.pill, kind: snapshot.status.pillKind) }
+                if locked { Pill(text: "Pro", kind: .info) } else {
+                    Pill(text: snapshot.pill, kind: snapshot.status.pillKind).contentTransition(.numericText())
+                }
             }
             CounterBar(progress: locked ? 0.0 : snapshot.progress, warn: snapshot.status == .warn || snapshot.status == .danger,
                        delay: 0.15 + Double(index) * 0.1)
@@ -37,7 +39,9 @@ struct CounterCard: View {
             }
             .dbFont(.caption)
             .foregroundStyle(Palette.mutedInk)
+            .contentTransition(.numericText())
         }
+        .animation(Motion.spring, value: snapshot)
         .chunkyCard(padding: 16)
         .opacity(locked ? 0.82 : 1)
         .accessibilityElement(children: .ignore)
