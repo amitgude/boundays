@@ -52,3 +52,49 @@ private extension Report {
         return copy
     }
 }
+
+final class FixListTests: XCTestCase {
+    func testRecentCountriesAreMostRecentFirstAndCapped() {
+        let defaults = UserDefaults(suiteName: "recent-test-\(UUID().uuidString)")!
+        for code in ["ES", "FR", "IT", "ES", "DE", "PT", "GB"] { RecentCountries.remember(code, defaults: defaults) }
+        XCTAssertEqual(RecentCountries.load(defaults), ["GB", "PT", "DE", "ES", "IT"])
+    }
+
+    func testItalyOnDayAlreadyCountedViaSpainExplainsNoChange() {
+        let today = d(2026, 12, 29)
+        let rule = RulePreset.schengen90_180.rule(country: "")
+        let spain = stay("ES", d(2026, 12, 13))
+        let trip = Stay(countryCode: "IT", start: today, end: today)
+        let inputs = [TripImpact.Input(title: "Schengen 90/180", rule: rule)]
+        XCTAssertTrue(TripImpact.evaluate(trip: trip, others: [spain], counters: inputs, today: today).isEmpty)
+        let counted = TripImpact.alreadyCounted(trip: trip, others: [spain], counters: inputs, today: today)
+        XCTAssertEqual(counted?.otherCountry, "ES")
+        XCTAssertEqual(counted?.titles, ["Schengen 90/180"])
+    }
+
+    func testItalyOnAFreshDayAddsOneSchengenDay() {
+        let today = d(2026, 12, 29)
+        let rule = RulePreset.schengen90_180.rule(country: "")
+        let trip = Stay(countryCode: "IT", start: today, end: today)
+        let impact = TripImpact.evaluate(trip: trip, others: [stay("IN", d(2026, 10, 1))], counters: [TripImpact.Input(title: "Schengen", rule: rule)], today: today)
+        XCTAssertEqual(impact.map { $0.after - $0.before }, [1])
+    }
+
+    func testOnboardingEarnBackMatchesTheHomeCounter() {
+        // The insight's "next day frees up" must be the date Home shows for the same stay.
+        let today = d(2026, 12, 29)
+        let arrival = today - 60
+        let plan = SeedPlan.make(goal: .schengen, country: "ES", today: today)
+        let insight = Insight.make(goal: .schengen, plan: plan, arrival: arrival, today: today)
+        let snap = CounterSnapshot.make(rule: plan.rule, title: "x", flag: "", stays: [Stay(countryCode: "ES", start: arrival, end: nil)], today: today)
+        XCTAssertEqual(insight.earnValue, snap.earnText)
+    }
+
+    func testInsightForNonSchengenLocationSaysSoAndKeepsTheirCountry() {
+        let today = d(2026, 12, 29)
+        let plan = SeedPlan.make(goal: .schengen, country: "IN", today: today)
+        let insight = Insight.make(goal: .schengen, plan: plan, arrival: today - 60, today: today)
+        XCTAssertTrue(insight.message.contains("India"))
+        XCTAssertEqual(insight.ringValue, 90)
+    }
+}

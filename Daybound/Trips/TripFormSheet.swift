@@ -56,6 +56,13 @@ struct TripFormSheet: View {
                                    counters: inputs, today: live.today)
     }
 
+    private var alreadyCounted: (titles: [String], otherCountry: String)? {
+        guard canSave, impacts.isEmpty else { return nil }
+        let inputs = live.counters.compactMap { c in c.rule.map { TripImpact.Input(title: c.title, rule: $0) } }
+        return TripImpact.alreadyCounted(trip: Stay(countryCode: country, start: startDay, end: endDay), others: others,
+                                         counters: inputs, today: live.today)
+    }
+
     private var overlap: (country: String, days: Int)? {
         guard canSave else { return nil }
         let newEnd = endDay ?? live.today
@@ -160,7 +167,12 @@ struct TripFormSheet: View {
     private func headline(_ list: [CounterImpact], broken: Bool) -> String {
         if country.isEmpty { return "Pick a country and I'll show what it does to your counters." }
         if !canSave { return "Check the dates and I'll recount." }
-        if list.isEmpty { return "That doesn't change any of your counters." }
+        if list.isEmpty {
+            if let counted = alreadyCounted {
+                return "No new days: you're already logged in \(Country.name(counted.otherCountry)) then, and \(counted.titles.joined(separator: " and ")) counts each day once."
+            }
+            return "That doesn't change any of your counters."
+        }
         return broken ? "Careful: this \(TripImpact.verdict(list))." : "Still legal ✓ Here's the recount."
     }
 

@@ -1,5 +1,7 @@
 import SwiftUI
 import StoreKit
+import UniformTypeIdentifiers
+import LinkPresentation
 
 /// Export tab (wireframe "Export report"): Milo, the report preview, CSV and PDF. Settings sit underneath so the
 /// app has one place for subscription, counting preferences, privacy and support.
@@ -37,14 +39,16 @@ struct ExportView: View {
                         .multilineTextAlignment(.center).padding(.top, 4)
                 }
 
-                SettingsSection(toast: $toast).padding(.top, 26).rise(5)
+                Text("Settings, subscription and privacy live behind the gear on Home.")
+                    .dbFont(.caption).foregroundStyle(Palette.mutedInk).frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center).padding(.top, 18)
             }
         }
         .scrollIndicators(.hidden)
         .contentMargins(.horizontal, 24, for: .scrollContent)
         .contentMargins(.bottom, 110, for: .scrollContent)
         .background(ScreenBackground())
-        .sheet(item: $shareItem) { item in ActivityView(url: item.url).presentationDetents([.medium, .large]) }
+        .sheet(item: $shareItem) { item in ActivityView(item: item).presentationDetents([.medium, .large]) }
         .overlay(alignment: .top) { ToastBanner(text: toast) }
         .onChange(of: toast) { _, new in
             guard new != nil else { return }
@@ -85,7 +89,8 @@ struct ExportView: View {
         do {
             let url = try format == .csv ? report.writeCSV() : report.writePDF()
             Feedback.success.play()
-            shareItem = ShareItem(url: url)
+            shareItem = ShareItem(url: url, type: format == .csv ? .commaSeparatedText : .pdf,
+                                  title: format == .csv ? "Daybound report \(report.year).csv" : "Daybound report \(report.year).pdf")
         } catch {
             Feedback.warning.play()
             toast = "Couldn't create the report. Try again."
@@ -96,12 +101,16 @@ struct ExportView: View {
 struct ShareItem: Identifiable {
     let id = UUID()
     var url: URL
+    var type: UTType
+    var title: String
 }
 
 /// The system share sheet, so the file can go to Mail, Files, AirDrop or an accountant's app.
 struct ActivityView: UIViewControllerRepresentable {
-    var url: URL
-    func makeUIViewController(context: Context) -> UIActivityViewController { UIActivityViewController(activityItems: [url], applicationActivities: nil) }
+    var item: ShareItem
+    func makeUIViewController(context: Context) -> UIActivityViewController {
+        UIActivityViewController(activityItems: [ReportItemSource(item: item)], applicationActivities: nil)
+    }
     func updateUIViewController(_ controller: UIActivityViewController, context: Context) {}
 }
 
@@ -114,5 +123,25 @@ struct ToastBanner: View {
                 .background(Capsule().fill(Palette.ink))
                 .padding(.top, 8).transition(.move(edge: .top).combined(with: .opacity))
         }
+    }
+}
+
+/// Hands the share sheet the file together with its real type, so a CSV shows as a CSV (not "Text Document")
+/// and Mail, Numbers and Files treat it as one.
+final class ReportItemSource: NSObject, UIActivityItemSource {
+    let item: ShareItem
+    init(item: ShareItem) { self.item = item }
+
+    func activityViewControllerPlaceholderItem(_ controller: UIActivityViewController) -> Any { item.url }
+    func activityViewController(_ controller: UIActivityViewController, itemForActivityType type: UIActivity.ActivityType?) -> Any? { item.url }
+    func activityViewController(_ controller: UIActivityViewController, dataTypeIdentifierForActivityType type: UIActivity.ActivityType?) -> String { item.type.identifier }
+    func activityViewController(_ controller: UIActivityViewController, subjectForActivityType type: UIActivity.ActivityType?) -> String { item.title }
+
+    func activityViewControllerLinkMetadata(_ controller: UIActivityViewController) -> LPLinkMetadata? {
+        let metadata = LPLinkMetadata()
+        metadata.title = item.title
+        metadata.originalURL = item.url
+        metadata.url = item.url
+        return metadata
     }
 }

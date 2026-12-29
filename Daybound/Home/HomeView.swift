@@ -8,6 +8,7 @@ struct HomeView: View {
     @Environment(\.showPaywall) private var showPaywall
     @Environment(\.switchTab) private var switchTab
     @State private var path: [PersistentIdentifier] = []
+    @State private var showSettings = false
 
     var body: some View {
         let rows = live.rows
@@ -23,6 +24,15 @@ struct HomeView: View {
             .contentMargins(.horizontal, 24, for: .scrollContent)
             .contentMargins(.bottom, 110, for: .scrollContent)
             .background(ScreenBackground())
+            .overlay(alignment: .topTrailing) {
+                Button { Feedback.tap.play(); showSettings = true } label: {
+                    Image(systemName: "gearshape.fill").font(.system(size: 18, weight: .semibold)).foregroundStyle(Palette.mutedInk)
+                        .frame(width: 44, height: 44).contentShape(Rectangle())
+                }
+                .accessibilityLabel("Settings")
+                .padding(.trailing, 12)
+            }
+            .sheet(isPresented: $showSettings) { SettingsView() }
             .navigationTitle("All counters")
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: PersistentIdentifier.self) { id in
@@ -47,7 +57,7 @@ struct HomeView: View {
                 Spacer()
                 MiloView(mood: lead.snapshot.status.miloMood, size: 78)
             }
-            .padding(.top, 16)
+            .padding(.top, 40)
             .rise(0)
 
             SpeechBubble(text: lead.snapshot.headline, detail: lead.snapshot.earnText)

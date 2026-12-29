@@ -98,6 +98,8 @@
 		BC8BEF67A5776529E7F15FAE /* ProgressBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = 74BEDEE503855D9679AC493B /* ProgressBar.swift */; };
 		BE89E9346A6D469DB32F2C80 /* TrialTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3D43520A64B5AD055B217BEE /* TrialTimeline.swift */; };
 		C4AD6FCD1417AD8B4B06B874 /* ExportView.swift in Sources */ = {isa = PBXBuildFile; fileRef = C62529C3038FC55DCD0BED72 /* ExportView.swift */; };
+		C59477A3B33B7F51F7ACF0E9 /* RecentCountries.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A4DC5490EE35DCC4FF54522 /* RecentCountries.swift */; };
+		C5D878CE129E4D63140A34C5 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A61AFE47ABDCFF190A3108BA /* SettingsView.swift */; };
 		CAF656F396EF2F0A3EDA29AF /* Typography.swift in Sources */ = {isa = PBXBuildFile; fileRef = 095A8D97887C6EBA8FDE67A8 /* Typography.swift */; };
 		D2FFDD817EF441B84A84140C /* SpeechBubble.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB599A9A43473CD18420234A /* SpeechBubble.swift */; };
 		DB0F899F8430BD45FE712037 /* CountingEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A2723D2E69497778BFCA6E6 /* CountingEngine.swift */; };
@@ -188,6 +190,7 @@
 		678067FA94DE54AAFBDFD4D1 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		68BCA8A6261814F743EC8013 /* Country.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Country.swift; sourceTree = "<group>"; };
 		6951F0574944F925FB1CCB3B /* TripFormSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripFormSheet.swift; sourceTree = "<group>"; };
+		6A4DC5490EE35DCC4FF54522 /* RecentCountries.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecentCountries.swift; sourceTree = "<group>"; };
 		6E13A516717E84A9ECF30B2E /* MiloView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiloView.swift; sourceTree = "<group>"; };
 		6E38837BE335265A6EE912EF /* Counter+Display.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "Counter+Display.swift"; sourceTree = "<group>"; };
 		73794D845A0F865564329B3B /* WidgetBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetBridge.swift; sourceTree = "<group>"; };
@@ -214,6 +217,7 @@
 		A1507C6ABA5AF5DA27814756 /* WelcomeScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WelcomeScreen.swift; sourceTree = "<group>"; };
 		A453606446E3A19C5D02DDC0 /* CounterStatus.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CounterStatus.swift; sourceTree = "<group>"; };
 		A5B0659E693DC51ABAA84B71 /* TripImpact.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TripImpact.swift; sourceTree = "<group>"; };
+		A61AFE47ABDCFF190A3108BA /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
 		A914F9F62AEBA36ED1210090 /* CounterRing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CounterRing.swift; sourceTree = "<group>"; };
 		ADE075F4884FAEC348B2A541 /* DayboundApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayboundApp.swift; sourceTree = "<group>"; };
 		B2E20F8567826A42D7CCA612 /* DayRecord.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayRecord.swift; sourceTree = "<group>"; };
@@ -336,6 +340,7 @@
 				C62529C3038FC55DCD0BED72 /* ExportView.swift */,
 				DCDE8ECBF1C551CB6C0CC59A /* ReportBuilder.swift */,
 				03D09DD49848238CB51DC567 /* SettingsSection.swift */,
+				A61AFE47ABDCFF190A3108BA /* SettingsView.swift */,
 			);
 			path = Export;
 			sourceTree = "<group>";
@@ -518,6 +523,7 @@
 			children = (
 				68BCA8A6261814F743EC8013 /* Country.swift */,
 				CEA5C587ED08FB3A213C75B8 /* DemoData.swift */,
+				6A4DC5490EE35DCC4FF54522 /* RecentCountries.swift */,
 				FC8AA9115B5AD2A265DFB80F /* WidgetPayload.swift */,
 			);
 			path = Support;
@@ -748,12 +754,14 @@
 				15E19B7F39A8E071BFD4B808 /* ProStore.swift in Sources */,
 				BC8BEF67A5776529E7F15FAE /* ProgressBar.swift in Sources */,
 				A2DBAF5C2253FD2267E8A490 /* ProgressBarCard.swift in Sources */,
+				C59477A3B33B7F51F7ACF0E9 /* RecentCountries.swift in Sources */,
 				56AF72B5F8327B088C88380F /* ReportBuilder.swift in Sources */,
 				23BD0F5052B34C8C98C8F99B /* Rise.swift in Sources */,
 				3E0FE6A9BDD8A75DD39EAEAA /* RulePreset.swift in Sources */,
 				E91A3D89A349F22CE29C1605 /* SafeStaySheet.swift in Sources */,
 				6910DDBC73A90BADA21B1977 /* ScreenBackground.swift in Sources */,
 				B195DF313142C16B70BD6B76 /* SettingsSection.swift in Sources */,
+				C5D878CE129E4D63140A34C5 /* SettingsView.swift in Sources */,
 				D2FFDD817EF441B84A84140C /* SpeechBubble.swift in Sources */,
 				6896B6F694D1451B6429F419 /* StayBuilder.swift in Sources */,
 				BE89E9346A6D469DB32F2C80 /* TrialTimeline.swift in Sources */,

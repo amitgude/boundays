@@ -44,6 +44,21 @@ enum TripImpact {
         }
     }
 
+    /// Counters that cover this trip's country but don't change because every day is already counted by another
+    /// stay (you're logged in Spain that day and Schengen counts each day once). Returns the other country too.
+    static func alreadyCounted(trip: Stay, others: [Stay], counters: [Input], today: Day) -> (titles: [String], otherCountry: String)? {
+        let end = trip.end ?? today
+        guard trip.start <= end else { return nil }
+        var titles: [String] = []
+        var other: String?
+        for input in counters where input.rule.scope.contains(trip.countryCode, on: trip.start) {
+            let covering = others.first { $0.countryCode != trip.countryCode && input.rule.includes($0.countryCode, on: trip.start)
+                && $0.start <= trip.start && ($0.end ?? today) >= end }
+            if let covering { titles.append(input.title); other = other ?? covering.countryCode }
+        }
+        return other.map { (titles, $0) }
+    }
+
     /// Plain-words verdict for the planned / logged trip, used by the timeline card and the form.
     static func verdict(_ impacts: [CounterImpact]) -> String {
         if let bad = impacts.first(where: \.breaks) { return "breaks \(bad.title)" }

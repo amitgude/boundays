@@ -21,17 +21,17 @@ final class AlertPlannerTests: XCTestCase {
         XCTAssertEqual(d(2024, 2, 29).weekday, 5)    // Thursday
     }
 
-    func testLimitAlertsFireAt14_7_2AndOnTheLastSafeDay() {
+    func testLimitAlertsFireAt30_7_3AndOnTheLastSafeDay() {
         // Last safe day for the persona is 26 Jan 2027.
         let plan = AlertPlanner.plan(counters: [schengenInput(stays: persona)], trips: [],
                                      preferences: AlertPreferences(limit: true, weekly: false, tripCheckIns: false), today: today)
-        XCTAssertEqual(plan.map(\.day), [d(2027, 1, 12), d(2027, 1, 19), d(2027, 1, 24), d(2027, 1, 26)])
+        XCTAssertEqual(plan.map(\.day), [d(2027, 1, 19), d(2027, 1, 23), d(2027, 1, 26)])
         XCTAssertEqual(plan.last?.title, "Last safe day is today")
         XCTAssertTrue(plan.allSatisfy { $0.kind == .limit })
     }
 
     func testPastWarningsAreSkipped() {
-        // Only 5 days to the last safe day: the 14- and 7-day warnings are already behind us.
+        // Only 5 days to the last safe day: the 30- and 7-day warnings are already behind us.
         let stays = [Stay(countryCode: "DE", start: today - 84, end: nil)]
         let input = schengenInput(stays: stays)
         let plan = AlertPlanner.plan(counters: [input], trips: [], preferences: AlertPreferences(limit: true, weekly: false, tripCheckIns: false), today: today)

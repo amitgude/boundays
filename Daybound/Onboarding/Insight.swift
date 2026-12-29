@@ -42,7 +42,7 @@ struct Insight: Equatable {
     var safeValue: String
     var earnValue: String
 
-    static let alertDays = "14, 7 and 2"
+    static let alertDays = "30, 7 and 3"
 
     static func make(goal: Goal, plan: SeedPlan, arrival: Day, today: Day) -> Insight {
         let rule = plan.rule
@@ -72,7 +72,7 @@ struct Insight: Equatable {
         }
 
         switch engine.earnBack(rule) {
-        case .rollsOff(let day): insight.earnValue = day.display
+        case .rollsOff(let day): insight.earnValue = "Next day frees up \(day.display)"
         case .windowResets(let day): insight.earnValue = "Resets \(day.display)"
         case .newEntry: insight.earnValue = "A new entry starts a fresh \(rule.limit)"
         case nil: insight.earnValue = "All \(rule.limit) days free"
@@ -82,7 +82,9 @@ struct Insight: Equatable {
         case .schengen:
             insight.ringCaption = "days left in Schengen"
             if used == 0 {
-                insight.message = "Nothing counted yet. Once you're in Schengen your 90 days start ticking — I'll warn you \(alertDays) days before you'd overstay."
+                let here = Zone.schengen.contains(plan.country, on: today) ? "" : "You're in \(country), so nothing is counted yet. "
+                insight.safeTitle = "If you entered today, safe until"
+                insight.message = "\(here)Once you're in Schengen your 90 days start ticking — I'll warn you \(alertDays) days before you'd overstay."
             } else if case .lastSafeDay(let day) = leave {
                 insight.message = "You've used \(used) of your 90 Schengen days. Stay continuously and you must leave by \(day.display) — I'll warn you \(alertDays) days before."
             } else {

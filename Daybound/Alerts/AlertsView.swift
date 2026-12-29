@@ -47,7 +47,7 @@ struct AlertsView: View {
                     .padding(.top, 11)
                 }
 
-                switchRow("Leave-by warnings", "14, 7 and 2 days before any limit, and on the last safe day", isOn: $limit, delay: 2)
+                switchRow("Leave-by warnings", "30, 7 and 3 days before any limit, and on the last safe day", isOn: $limit, delay: 2)
                 switchRow("Weekly Milo report", "Every Monday: where you stand", isOn: $weekly, delay: 3)
                 switchRow("Trip check-ins", "“Still in \(currentCountryName)?” when a trip should have ended", isOn: $tripCheckIns, delay: 4)
 

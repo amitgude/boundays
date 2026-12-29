@@ -57,6 +57,23 @@ struct CountryPicker: View {
 
     @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    @State private var recents = RecentCountries.load()
+
+    private func row(_ code: String) -> some View {
+        Button {
+            Feedback.selection.play()
+            RecentCountries.remember(code)
+            onPick(code)
+            dismiss()
+        } label: {
+            HStack {
+                Text("\(Country.flag(code))  \(Country.name(code))").dbFont(.body).foregroundStyle(Palette.ink)
+                Spacer()
+                if code == selected { Image(systemName: "checkmark").foregroundStyle(Palette.sky).accessibilityHidden(true) }
+            }
+            .contentShape(Rectangle())
+        }
+    }
 
     private var results: [(code: String, name: String)] {
         query.isEmpty ? Country.all : Country.all.filter { $0.name.localizedCaseInsensitiveContains(query) }
@@ -64,18 +81,15 @@ struct CountryPicker: View {
 
     var body: some View {
         NavigationStack {
-            List(results, id: \.code) { country in
-                Button {
-                    Feedback.selection.play()
-                    onPick(country.code)
-                    dismiss()
-                } label: {
-                    HStack {
-                        Text("\(Country.flag(country.code))  \(country.name)").dbFont(.body).foregroundStyle(Palette.ink)
-                        Spacer()
-                        if country.code == selected { Image(systemName: "checkmark").foregroundStyle(Palette.sky) }
-                    }
-                    .contentShape(Rectangle())
+            List {
+                if query.isEmpty {
+                    if !recents.isEmpty { Section("Recent") { ForEach(recents, id: \.self) { row($0) } } }
+                    Section("Popular") { ForEach(RecentCountries.popular.filter { !recents.contains($0) }, id: \.self) { row($0) } }
+                    Section("All countries") { ForEach(results, id: \.code) { row($0.code) } }
+                } else if results.isEmpty {
+                    ContentUnavailableView.search(text: query)
+                } else {
+                    ForEach(results, id: \.code) { row($0.code) }
                 }
             }
             .searchable(text: $query, prompt: "Search countries")

@@ -20,8 +20,8 @@ struct PlannedAlert: Equatable, Identifiable {
 }
 
 enum AlertPlanner {
-    /// Days before the last safe day that Milo speaks up, from the wireframe ("14, 7 and 2 days"), plus the day itself.
-    static let leadDays = [14, 7, 2, 0]
+    /// Days before the last safe day that Milo speaks up, 30, 7 and 3 days (the product spec; the wireframe's 14/7/2 was superseded), plus the day itself.
+    static let leadDays = [30, 7, 3, 0]
     /// iOS keeps at most 64 pending local notifications; stay under it.
     static let cap = 60
 

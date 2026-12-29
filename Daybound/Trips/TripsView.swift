@@ -69,7 +69,9 @@ struct TripsView: View {
                         }
                     }
 
-                    AutoTrackingCard(tracker: tracker, isPro: store.isPro) {
+                    AutoTrackingCard(tracker: tracker, isPro: store.isPro,
+                                     loggedCountry: CurrentLocation.countryCode(stays: live.stays),
+                                     logDetected: { code in editing = .add(prefill: Stay(countryCode: code, start: live.today, end: nil)) }) {
                         if store.isPro { showPrimer = true } else { showPaywall(.autoTracking) }
                     }
                     .padding(.top, 18)
@@ -120,7 +122,16 @@ struct TripsView: View {
 struct AutoTrackingCard: View {
     var tracker: LocationTracker
     var isPro: Bool
+    /// Where the trip log says you are right now (the ongoing stay), which always wins over a GPS fix.
+    var loggedCountry: String?
+    var logDetected: (String) -> Void
     var turnOn: () -> Void
+
+    /// A GPS fix in a different country than the log says: say so instead of contradicting the Home screen.
+    private var mismatch: String? {
+        guard tracker.isEnabled, let seen = tracker.lastCountry, let logged = loggedCountry, seen != logged else { return nil }
+        return seen
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -144,6 +155,9 @@ struct AutoTrackingCard: View {
                     }
                     .buttonStyle(.chunky(.secondary))
                 }
+                if let seen = mismatch {
+                    Button("Log \(Country.name(seen)) from today") { logDetected(seen) }.buttonStyle(.chunky(.secondary))
+                }
                 Button("Turn off auto-tracking") { tracker.disable() }.buttonStyle(.chunky(.quiet))
             }
         }
@@ -154,6 +168,9 @@ struct AutoTrackingCard: View {
         guard tracker.isEnabled else { return "Only the country is saved, on this phone. Trips you log yourself always win." }
         switch tracker.access {
         case .always:
+            if let seen = mismatch, let logged = loggedCountry {
+                return "On. My last GPS fix was in \(Country.name(seen)), but your log still says \(Country.name(logged)), and what you log wins. Log \(Country.name(seen)) to update your counters."
+            }
             return tracker.lastCountry.map { "On. Last seen in \(Country.name($0))." } ?? "On. I'll note it when you change country."
         case .whenInUse: return "On while you use the app. Choose “Always” in Settings so I can count with the app closed."
         case .denied: return "Location is off for Daybound. You can still log trips by hand."

@@ -6,6 +6,7 @@ import SwiftData
 /// Subscription, counting preferences, privacy, support and the disclaimer.
 struct SettingsSection: View {
     @Environment(\.live) private var live
+    @Environment(\.dismiss) private var dismiss
     @Environment(ProStore.self) private var store
     @Environment(\.showPaywall) private var showPaywall
     @Environment(\.modelContext) private var context
@@ -26,7 +27,10 @@ struct SettingsSection: View {
                 if store.isPro {
                     Button("Manage subscription") { managing = true }.buttonStyle(.chunky(.secondary))
                 } else {
-                    Button("See Pro") { showPaywall(.extraCounter) }.buttonStyle(.chunky(.secondary))
+                    Button("See Pro") {
+                        dismiss()   // the paywall is presented by the app shell, so close this sheet first
+                        Task { try? await Task.sleep(for: .milliseconds(450)); showPaywall(.extraCounter) }
+                    }.buttonStyle(.chunky(.secondary))
                 }
                 Button(restoring ? "Restoring…" : "Restore purchases") { restore() }
                     .buttonStyle(.chunky(.quiet)).frame(maxWidth: .infinity).disabled(restoring)
