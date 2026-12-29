@@ -4,11 +4,21 @@ import SwiftData
 @main
 struct DayboundApp: App {
     @State private var store = ProStore()
+    @State private var tracker: LocationTracker
+    private let container: ModelContainer
+
+    init() {
+        // One container shared by the UI and the background location tracker, which can wake the app with no window.
+        let container = try! ModelContainer(for: DayRecord.self, Trip.self, Counter.self, UserProfile.self)
+        self.container = container
+        _tracker = State(initialValue: LocationTracker(container: container))
+    }
 
     var body: some Scene {
         WindowGroup {
             RootView()
                 .environment(store)
+                .environment(tracker)
                 .task {
                     #if DEBUG
                     if ProcessInfo.processInfo.arguments.contains("-mockStore") { store.installMockPlans() }
@@ -16,7 +26,7 @@ struct DayboundApp: App {
                     store.start()
                 }
         }
-        .modelContainer(for: [DayRecord.self, Trip.self, Counter.self, UserProfile.self])
+        .modelContainer(container)
     }
 }
 

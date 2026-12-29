@@ -15,7 +15,13 @@ targets:
     platform: iOS
     sources:
       - path: Daybound
-        excludes: ["Store/Daybound.storekit"]
+        excludes: ["Store/Daybound.storekit", "Info.plist"]
+    info:
+      path: Daybound/Info.plist
+      properties:
+        NSLocationWhenInUseUsageDescription: "Daybound uses your location only to work out which country you are in, so it can count your days. Only the country is saved, on this phone."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "Allow Always so Daybound can notice when you cross a border while the app is closed. Only the country is saved, on this phone."
+        UIBackgroundModes: [location]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.daybound.Daybound

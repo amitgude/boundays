@@ -1,52 +1,84 @@
 import SwiftUI
 import SwiftData
+import UIKit
+
+/// One row on the timeline: a trip the user logged, or a stay the app detected on its own.
+struct TimelineItem: Identifiable {
+    enum Source { case manual(Trip), auto }
+    var id: String
+    var country: String
+    var start: Day
+    var end: Day?
+    var source: Source
+
+    var isAuto: Bool { if case .auto = source { true } else { false } }
+}
 
 /// Timeline tab (wireframe "Timeline — log once, every counter updates"): newest trip first on a dashed rail.
 struct TripsView: View {
     @Environment(\.live) private var live
     @Environment(\.modelContext) private var context
+    @Environment(ProStore.self) private var store
+    @Environment(LocationTracker.self) private var tracker
+    @Environment(\.showPaywall) private var showPaywall
     @Query private var profiles: [UserProfile]
     @State private var editing: TripFormSheet.Mode?
     @State private var toast: Toast?
+    @State private var showPrimer = false
 
     struct Toast: Equatable { var text: String; var mood: MiloMood }
 
-    private var trips: [Trip] {
-        live.trips.sorted { ($0.startDate, $0.countryCode) > ($1.startDate, $1.countryCode) }
+    private var items: [TimelineItem] {
+        let manual = live.trips.map {
+            TimelineItem(id: "t-\($0.persistentModelID.hashValue)", country: $0.countryCode, start: Day(date: $0.startDate),
+                         end: $0.endDate.map { Day(date: $0) }, source: .manual($0))
+        }
+        let auto = StayBuilder.autoStays(trips: live.trips.map { $0.value() }, records: live.records.map { $0.value() }, today: live.today)
+            .map { TimelineItem(id: "a-\($0.countryCode)-\($0.start.ordinal)", country: $0.countryCode, start: $0.start, end: $0.end, source: .auto) }
+        return (manual + auto).sorted { ($0.start, $0.country) > ($1.start, $1.country) }
     }
 
     var body: some View {
+        let items = items
         ZStack(alignment: .top) {
             ScrollView {
                 VStack(alignment: .leading, spacing: 0) {
                     HStack {
                         Text("Your trips").dbFont(.title).foregroundStyle(Palette.ink)
                         Spacer()
-                        ChoiceChip(title: "+ Add trip", selected: true) { editing = .add }
+                        ChoiceChip(title: "+ Add trip", selected: true) { editing = .add() }
                     }
                     .padding(.top, 16)
                     Text("One log. Every counter recounts instantly.")
                         .dbFont(.callout).foregroundStyle(Palette.mutedInk)
                         .padding(.top, 2).padding(.bottom, 4)
 
-                    if trips.isEmpty {
-                        EmptyTrips { editing = .add }
+                    if items.isEmpty {
+                        EmptyTrips { editing = .add() }
                     } else {
-                        ForEach(Array(trips.enumerated()), id: \.element.persistentModelID) { index, trip in
-                            TripRow(trip: trip, isLast: index == trips.count - 1,
-                                    homeBase: profiles.first?.homeCountry == trip.countryCode) {
+                        ForEach(Array(items.enumerated()), id: \.element.id) { index, item in
+                            TripRow(item: item, isLast: index == items.count - 1,
+                                    homeBase: profiles.first?.homeCountry == item.country) {
                                 Feedback.tap.play()
-                                editing = .edit(trip)
+                                switch item.source {
+                                case .manual(let trip): editing = .edit(trip)
+                                case .auto: editing = .add(prefill: Stay(countryCode: item.country, start: item.start, end: item.end))
+                                }
                             }
                             .rise(index)
                         }
                     }
 
+                    AutoTrackingCard(tracker: tracker, isPro: store.isPro) {
+                        if store.isPro { showPrimer = true } else { showPaywall(.autoTracking) }
+                    }
+                    .padding(.top, 18)
+
                     Button("Import from calendar — coming soon") {}
                         .buttonStyle(.chunky(.quiet))
                         .disabled(true)
                         .opacity(0.6)
-                        .padding(.top, 10)
+                        .padding(.top, 6)
                 }
             }
             .scrollIndicators(.hidden)
@@ -67,6 +99,7 @@ struct TripsView: View {
         .sheet(item: $editing) { mode in
             TripFormSheet(mode: mode) { outcome in show(outcome) }
         }
+        .sheet(isPresented: $showPrimer) { LocationPrimerSheet { tracker.enable() } }
     }
 
     private func show(_ outcome: TripFormSheet.Outcome) {
@@ -83,17 +116,63 @@ struct TripsView: View {
     }
 }
 
+/// Opt-in GPS tracking: what it does, what state it's in, and the way to turn it on or off.
+struct AutoTrackingCard: View {
+    var tracker: LocationTracker
+    var isPro: Bool
+    var turnOn: () -> Void
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 12) {
+                MiloView(mood: tracker.access == .denied && tracker.isEnabled ? .concerned : .calm, size: 56)
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: 8) {
+                        Text("Auto-tracking").font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(Palette.ink)
+                        if !isPro { Pill(text: "Pro", kind: .info) }
+                    }
+                    Text(status).dbFont(.caption).foregroundStyle(Palette.mutedInk).multilineTextAlignment(.leading)
+                }
+                Spacer(minLength: 0)
+            }
+            if !tracker.isEnabled {
+                Button("Let Milo log trips for me", action: turnOn).buttonStyle(.chunky(.secondary))
+            } else {
+                if tracker.access == .denied || tracker.access == .whenInUse {
+                    Button("Open Settings") {
+                        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
+                    }
+                    .buttonStyle(.chunky(.secondary))
+                }
+                Button("Turn off auto-tracking") { tracker.disable() }.buttonStyle(.chunky(.quiet))
+            }
+        }
+        .chunkyCard(padding: 14)
+    }
+
+    private var status: String {
+        guard tracker.isEnabled else { return "Only the country is saved, on this phone. Trips you log yourself always win." }
+        switch tracker.access {
+        case .always:
+            return tracker.lastCountry.map { "On. Last seen in \(Country.name($0))." } ?? "On. I'll note it when you change country."
+        case .whenInUse: return "On while you use the app. Choose “Always” in Settings so I can count with the app closed."
+        case .denied: return "Location is off for Daybound. You can still log trips by hand."
+        case .notDetermined: return "Waiting for your answer to the location prompt."
+        }
+    }
+}
+
 extension TripFormSheet.Mode: Identifiable {
     var id: String {
         switch self {
-        case .add: "add"
+        case .add(let prefill): "add-\(prefill?.countryCode ?? "")-\(prefill?.start.ordinal ?? 0)"
         case .edit(let trip): "edit-\(trip.persistentModelID.hashValue)"
         }
     }
 }
 
 struct TripRow: View {
-    var trip: Trip
+    var item: TimelineItem
     var isLast: Bool
     var homeBase: Bool
     var action: () -> Void
@@ -101,10 +180,9 @@ struct TripRow: View {
     @Environment(\.live) private var live
 
     var body: some View {
-        let value = trip.value()
         HStack(alignment: .top, spacing: 13) {
             VStack(spacing: 3) {
-                Circle().fill(Palette.tripDot).frame(width: 15, height: 15)
+                Circle().fill(item.isAuto ? Palette.tripRing : Palette.tripDot).frame(width: 15, height: 15)
                     .overlay(Circle().strokeBorder(Palette.tripRing, lineWidth: 3))
                     .padding(.top, 14)
                 if !isLast {
@@ -118,9 +196,12 @@ struct TripRow: View {
             }
             Button(action: action) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(Country.flag(trip.countryCode)) \(Country.name(trip.countryCode))")
-                        .font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(Palette.ink)
-                    Text(TripText.detail(start: value.start, end: value.end, today: live.today, verdict: verdict(value), homeBase: homeBase))
+                    HStack(spacing: 8) {
+                        Text("\(Country.flag(item.country)) \(Country.name(item.country))")
+                            .font(.system(size: 15, weight: .bold, design: .rounded)).foregroundStyle(Palette.ink)
+                        if item.isAuto { Pill(text: "Auto", kind: .info) }
+                    }
+                    Text(TripText.detail(start: item.start, end: item.end, today: live.today, verdict: verdict(), homeBase: homeBase))
                         .dbFont(.caption).foregroundStyle(Palette.mutedInk)
                         .multilineTextAlignment(.leading)
                 }
@@ -128,19 +209,19 @@ struct TripRow: View {
                 .chunkyCard(padding: 14)
             }
             .buttonStyle(PressableStyle())
-            .accessibilityHint("Opens this trip to edit")
+            .accessibilityHint(item.isAuto ? "Detected by Milo. Opens a form to correct it" : "Opens this trip to edit")
         }
         .padding(.top, 14)
         .fixedSize(horizontal: false, vertical: true)
     }
 
     /// Planned trips show whether they keep every counter inside its limit.
-    private func verdict(_ value: TripValue) -> String? {
-        guard value.start > live.today else { return nil }
+    private func verdict() -> String? {
+        guard item.start > live.today, case .manual(let trip) = item.source else { return nil }
         let others = StayBuilder.stays(trips: live.trips.filter { $0.persistentModelID != trip.persistentModelID }.map { $0.value() },
                                        records: live.records.map { $0.value() }, today: live.today)
         let inputs = live.counters.compactMap { c in c.rule.map { TripImpact.Input(title: c.title, rule: $0) } }
-        let impacts = TripImpact.evaluate(trip: Stay(countryCode: value.countryCode, start: value.start, end: value.end),
+        let impacts = TripImpact.evaluate(trip: Stay(countryCode: item.country, start: item.start, end: item.end),
                                           others: others, counters: inputs, today: live.today)
         return TripImpact.verdict(impacts)
     }

@@ -3,7 +3,7 @@ import SwiftData
 
 /// Add or edit a trip. Shows, before saving, what the trip does to each counter.
 struct TripFormSheet: View {
-    enum Mode { case add, edit(Trip) }
+    enum Mode { case add(prefill: Stay? = nil), edit(Trip) }
     enum Outcome { case saved(legal: Bool), deleted }
 
     var mode: Mode
@@ -24,11 +24,11 @@ struct TripFormSheet: View {
         self.onDone = onDone
         let today = Day(date: .now)
         switch mode {
-        case .add:
-            _country = State(initialValue: "")
-            _start = State(initialValue: today.date())
-            _end = State(initialValue: today.date())
-            _stillThere = State(initialValue: false)
+        case .add(let prefill):
+            _country = State(initialValue: prefill?.countryCode ?? "")
+            _start = State(initialValue: (prefill?.start ?? today).date())
+            _end = State(initialValue: (prefill?.end ?? today).date())
+            _stillThere = State(initialValue: prefill != nil && prefill?.end == nil)
         case .edit(let trip):
             _country = State(initialValue: trip.countryCode)
             _start = State(initialValue: trip.startDate)
