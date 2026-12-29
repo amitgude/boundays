@@ -1,12 +1,14 @@
 import SwiftUI
 import StoreKit
 import UIKit
+import SwiftData
 
 /// Subscription, counting preferences, privacy, support and the disclaimer.
 struct SettingsSection: View {
     @Environment(\.live) private var live
     @Environment(ProStore.self) private var store
     @Environment(\.showPaywall) private var showPaywall
+    @Environment(\.modelContext) private var context
     @Binding var toast: String?
 
     @AppStorage(Feedback.soundDefaultsKey) private var sound = true
@@ -44,6 +46,12 @@ struct SettingsSection: View {
                         .frame(maxWidth: .infinity, minHeight: 44)
                 }
             }
+
+            #if DEBUG
+            card("Developer", "Screenshot-ready data: replaces every counter, trip and day record with the wireframe's Schengen persona.") {
+                Button("Replace with demo data") { loadDemo() }.buttonStyle(.chunky(.secondary))
+            }
+            #endif
 
             Text("Daybound counts days; it is not tax or legal advice.")
                 .dbFont(.caption).foregroundStyle(Palette.mutedInk).frame(maxWidth: .infinity)
@@ -89,6 +97,18 @@ struct SettingsSection: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .chunkyCard(padding: 16)
     }
+
+    #if DEBUG
+    private func loadDemo() {
+        try? context.delete(model: Trip.self)
+        try? context.delete(model: DayRecord.self)
+        try? context.delete(model: Counter.self)
+        DemoData.seed(into: context, today: Day(date: .now))
+        try? context.save()
+        Feedback.success.play()
+        toast = "Demo data loaded."
+    }
+    #endif
 
     private func restore() {
         restoring = true

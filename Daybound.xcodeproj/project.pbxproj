@@ -24,6 +24,7 @@
 		1842541E59D7907F9ECAE409 /* Country.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68BCA8A6261814F743EC8013 /* Country.swift */; };
 		19A97ECA3E90DD39D900B689 /* MiloMood.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7855BB8C56B67953EBAEC2A3 /* MiloMood.swift */; };
 		1CA98DCAFAE8972D7F6BB8A4 /* CounterStatus.swift in Sources */ = {isa = PBXBuildFile; fileRef = A453606446E3A19C5D02DDC0 /* CounterStatus.swift */; };
+		1D1D92E2CFB5345F16F63BF7 /* AssetRenderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23E2A9480E60CB0FF374B70E /* AssetRenderTests.swift */; };
 		2366E125C6DAFDE2D400F569 /* GoalScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D0D15A20902E6B92382A36C /* GoalScreen.swift */; };
 		23BD0F5052B34C8C98C8F99B /* Rise.swift in Sources */ = {isa = PBXBuildFile; fileRef = F7F6C9827DA810D0C7ED6486 /* Rise.swift */; };
 		27DF1588C28A8638FDC96522 /* TripsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94B6A5BA2743FCF598698FE5 /* TripsView.swift */; };
@@ -158,6 +159,7 @@
 		1B7A139D2F289E43E397A72F /* SmokeTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SmokeTests.swift; sourceTree = "<group>"; };
 		1C880DA6CD5EA9CC1B0E6907 /* ReportTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReportTests.swift; sourceTree = "<group>"; };
 		2313FD11C571302693E3CE73 /* PlanOption.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlanOption.swift; sourceTree = "<group>"; };
+		23E2A9480E60CB0FF374B70E /* AssetRenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AssetRenderTests.swift; sourceTree = "<group>"; };
 		265780BA688B5DDEDCC55319 /* ExitDrawer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExitDrawer.swift; sourceTree = "<group>"; };
 		296E6FE356560BA078D4035B /* Entitlement.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Entitlement.swift; sourceTree = "<group>"; };
 		2973A60517DABB2683BC7A28 /* Counter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Counter.swift; sourceTree = "<group>"; };
@@ -310,6 +312,7 @@
 			isa = PBXGroup;
 			children = (
 				5F35441BEBCF49E689EE58D7 /* AlertAndTrackingTests.swift */,
+				23E2A9480E60CB0FF374B70E /* AssetRenderTests.swift */,
 				9BEE690CF5B40C7346480D95 /* CounterSnapshotTests.swift */,
 				5B2C1116022404F03327F2BC /* CountingModeTests.swift */,
 				FEA14EECC931D1AF744D2A65 /* DayTests.swift */,
@@ -648,6 +651,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				81BE4ADBA9B3EA0E57B37537 /* AlertAndTrackingTests.swift in Sources */,
+				1D1D92E2CFB5345F16F63BF7 /* AssetRenderTests.swift in Sources */,
 				31695B5FB38BE0D1108F365D /* CounterSnapshotTests.swift in Sources */,
 				2CB7B907C28390CF825C6F55 /* CountingModeTests.swift in Sources */,
 				6FD4A94E54C8644C56BF09CB /* DayTests.swift in Sources */,
@@ -809,7 +813,9 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Daybound/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Daybound;
+				INFOPLIST_KEY_UILaunchScreen_BackgroundColor = LaunchBackground;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_ImageName = LaunchMilo;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -866,7 +872,9 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = Daybound/Info.plist;
 				INFOPLIST_KEY_CFBundleDisplayName = Daybound;
+				INFOPLIST_KEY_UILaunchScreen_BackgroundColor = LaunchBackground;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UILaunchScreen_ImageName = LaunchMilo;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = UIInterfaceOrientationPortrait;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
