@@ -23,18 +23,18 @@ struct MiloPlaygroundView: View {
                 buttonsCard
                 feedbackCard
             }
-            .padding(.horizontal, 20)
+            .padding(.horizontal, 24)
             .padding(.vertical, 16)
         }
-        .background(Palette.background.ignoresSafeArea())
+        .background(ScreenBackground())
         .scrollBounceBehavior(.basedOnSize)
     }
 
     private var header: some View {
         VStack(spacing: 4) {
-            Text("Milo playground").font(.dbTitle).foregroundStyle(Palette.ink)
+            Text("Milo playground").dbFont(.title).foregroundStyle(Palette.ink)
             Text("Reduce Motion is \(reduceMotion ? "on" : "off")")
-                .font(.dbCaption).foregroundStyle(Palette.mutedInk)
+                .dbFont(.caption).foregroundStyle(Palette.mutedInk)
         }
     }
 
@@ -64,7 +64,7 @@ struct MiloPlaygroundView: View {
                     if m == .concerned { Feedback.warning.play() }
                 } label: {
                     Text(m.title)
-                        .font(.dbCaption)
+                        .dbFont(.callout)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
                         .padding(.vertical, 10)
@@ -81,12 +81,12 @@ struct MiloPlaygroundView: View {
 
     private var buttonsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Buttons").font(.dbHeadline).foregroundStyle(Palette.ink)
+            Text("Buttons").dbFont(.headline).foregroundStyle(Palette.ink)
             Button("Start free trial") {}.buttonStyle(.chunky(.primary))
             Button("Add trip") {}.buttonStyle(.chunky(.accent))
             Button("Continue free") {}.buttonStyle(.chunky(.secondary))
             Button("Restore purchases") {}.buttonStyle(.chunky(.quiet))
-            HStack { Pill(text: "42 days left"); Pill(text: "7 days left", tint: Palette.warning); Pill(text: "Over limit", tint: Palette.danger) }
+            HStack { Pill(text: "42 days left"); Pill(text: "7 days left", kind: .warn); Pill(text: "Over limit", kind: .danger); Pill(text: "9 countries", kind: .info) }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .chunkyCard(padding: 20)
@@ -94,7 +94,7 @@ struct MiloPlaygroundView: View {
 
     private var feedbackCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Feedback (haptics + sound)").font(.dbHeadline).foregroundStyle(Palette.ink)
+            Text("Feedback (haptics + sound)").dbFont(.headline).foregroundStyle(Palette.ink)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 100), spacing: 8)], spacing: 8) {
                 feedbackButton("Tap", .tap)
                 feedbackButton("Select", .selection)
@@ -104,7 +104,7 @@ struct MiloPlaygroundView: View {
                 feedbackButton("Celebrate", .celebrate)
             }
             Toggle("Sounds", isOn: $soundOn)
-                .font(.dbCallout)
+                .dbFont(.callout)
                 .tint(Palette.sky)
                 .onChange(of: soundOn) { _, new in Feedback.soundEnabled = new; Feedback.selection.play() }
         }
@@ -114,7 +114,7 @@ struct MiloPlaygroundView: View {
 
     private func feedbackButton(_ title: String, _ feedback: Feedback) -> some View {
         Button(title) { feedback.play() }
-            .font(.dbCaption)
+            .dbFont(.caption)
             .buttonStyle(.bordered)
             .tint(Palette.sky)
     }

@@ -14,17 +14,16 @@ struct ChunkyButtonStyle: ButtonStyle {
         Group {
             if kind == .quiet {
                 configuration.label
-                    .font(.dbHeadline)
+                    .dbFont(.callout)
                     .foregroundStyle(Palette.mutedInk)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
                     .opacity(pressed ? 0.5 : 1)
             } else {
                 configuration.label
-                    .font(.dbHeadline)
+                    .dbFont(.button)
                     .foregroundStyle(foreground)
-                    .frame(maxWidth: .infinity, minHeight: 28)
-                    .padding(.vertical, 14)
+                    .frame(maxWidth: .infinity, minHeight: 56)
                     .padding(.horizontal, 20)
                     .background(shape.fill(face))
                     .overlay { if kind == .secondary { shape.strokeBorder(Palette.hairline, lineWidth: 2) } }

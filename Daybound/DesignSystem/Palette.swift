@@ -5,21 +5,24 @@ import UIKit
 /// so the character always looks like the reference sheet.
 enum Palette {
     // Brand
-    static let sky = Color(hex: 0x3B8FE0)
-    static let skyDepth = Color(hex: 0x2569B5)
-    static let amber = Color(hex: 0xF2A33A)
-    static let amberDepth = Color(hex: 0xC97F17)
-    static let success = Color(hex: 0x3FB37F)
-    static let warning = Color(hex: 0xF2A33A)
-    static let danger = Color(hex: 0xE5584F)
+    static let sky = Color(hex: 0x2E7FD9)
+    static let skyDepth = Color(hex: 0x1B5FA8)
+    static let amber = Color(hex: 0xF2A93B)
+    static let amberDepth = Color(hex: 0xC4841A)
+    static let success = Color(hex: 0x3FA46A)
+    static let rust = Color(hex: 0xD95F43)
+    static let warning = Color(hex: 0xF2A93B)
+    static let danger = Color(hex: 0xD64545)
 
     // Adaptive chrome
-    static let background = Color(light: 0xFBF6EA, dark: 0x0F1A2C)
+    static let background = Color(light: 0xFBF7EF, dark: 0x0F1A2C)
     static let surface = Color(light: 0xFFFFFF, dark: 0x1A2842)
-    static let surfaceDepth = Color(light: 0xE8DFCB, dark: 0x0B1322)
-    static let ink = Color(light: 0x1B2A41, dark: 0xF4EFE4)
-    static let mutedInk = Color(light: 0x66738C, dark: 0xA5B0C6)
-    static let hairline = Color(light: 0xE6DCC6, dark: 0x2A3A58)
+    static let surfaceDepth = Color(light: 0xC9DDF2, dark: 0x0B1322)
+    static let ink = Color(light: 0x17324A, dark: 0xF4EFE4)
+    static let mutedInk = Color(light: 0x6B8296, dark: 0xA5B0C6)
+    static let hairline = Color(light: 0xDBEAFE, dark: 0x2A3A58)
+    /// Selected option / card tint (wireframe `.opt.on`).
+    static let selectedFill = Color(light: 0xEFF8FF, dark: 0x1D3556)
 
     // Milo (fixed)
     enum Milo {
