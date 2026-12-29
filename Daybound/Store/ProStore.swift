@@ -90,6 +90,9 @@ final class ProStore {
     }
 
     func refreshEntitlements() async {
+        #if DEBUG
+        if debugForcePro { setPro(true); return }
+        #endif
         var active = false
         for await result in Transaction.currentEntitlements {
             guard case .verified(let transaction) = result,
@@ -117,6 +120,7 @@ final class ProStore {
         loadState = .ready
     }
 
-    func debugSetPro(_ value: Bool) { setPro(value) }
+    private(set) var debugForcePro = false
+    func debugSetPro(_ value: Bool) { debugForcePro = value; setPro(value) }
     #endif
 }

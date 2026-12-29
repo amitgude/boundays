@@ -41,7 +41,11 @@ struct PaywallView: View {
             ScreenBackground()
             VStack(spacing: 0) {
                 HStack {
-                    Button { withAnimation(Motion.spring) { showDrawer = true }; Feedback.tap.play() } label: {
+                    Button {
+                        Feedback.tap.play()
+                        // The "keep one counter free" drawer is for first-run; a contextual paywall just closes.
+                        if feature != nil { onFinish(.free) } else { withAnimation(Motion.spring) { showDrawer = true } }
+                    } label: {
                         Image(systemName: "xmark")
                             .font(.system(size: 15, weight: .bold, design: .rounded))
                             .foregroundStyle(Palette.mutedInk)

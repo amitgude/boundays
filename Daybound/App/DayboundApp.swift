@@ -55,26 +55,24 @@ struct RootView: View {
                         withAnimation(Motion.spring) { paywallHandled = true }
                     }
                 case .app:
-                    placeholderHome
+                    AppShell()
                 }
             }
         }
         .animation(Motion.spring, value: onboardingDone)
+        .task { seedDemoIfRequested() }
     }
 
-    // M5 replaces this with the home dashboard.
-    private var placeholderHome: some View {
-        ZStack {
-            ScreenBackground()
-            VStack(spacing: 12) {
-                MiloView(mood: .calm, size: 140)
-                Text(store.isPro ? "Pro is on" : "Free plan").dbFont(.title).foregroundStyle(Palette.ink)
-                Button("Replay onboarding") {
-                    onboardingDone = false
-                    paywallHandled = false
-                }
-                .buttonStyle(.chunky(.secondary)).padding(.horizontal, 40)
-            }
-        }
+    /// Debug only: `-seedDemo` loads the wireframe's Schengen persona once; add `-pro` to start as a subscriber.
+    private func seedDemoIfRequested() {
+        #if DEBUG
+        let args = ProcessInfo.processInfo.arguments
+        guard args.contains("-seedDemo"), !UserDefaults.standard.bool(forKey: "demoSeeded") else { return }
+        DemoData.seed(into: context, today: Day(date: .now))
+        UserDefaults.standard.set(true, forKey: "demoSeeded")
+        onboardingDone = true
+        paywallHandled = true
+        if args.contains("-pro") { store.debugSetPro(true) }
+        #endif
     }
 }
