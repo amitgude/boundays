@@ -30,7 +30,7 @@ The counting engine, trip stitching, alert planner, report builder and entitleme
 ### Testing purchases (no Apple account)
 
 Purchases run against the local `Boundays/Store/Boundays.storekit` file (`boundays.yearly` $39.99, `boundays.monthly`
-$6.99, both with a 7-day free trial). The scheme's *Run* and *Test* actions already point at it, so:
+$5.99, both with a 7-day free trial). The scheme's *Run* and *Test* actions already point at it, so:
 
 1. Open the project **in Xcode** and press Run. Launching with `xcrun simctl launch` skips the StoreKit configuration.
 2. Go through onboarding to the paywall, buy, and check Pro unlocks (extra counters, alerts, widget, export).

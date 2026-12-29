@@ -12,7 +12,7 @@ struct PlanOption: Identifiable, Equatable {
     var priceValue: Decimal
     var id: String { kind.rawValue }
 
-    /// "Save 52%": yearly vs twelve months of the monthly plan.
+    /// "Save 44%": yearly vs twelve months of the monthly plan.
     static func savingsPercent(yearly: Decimal, monthly: Decimal) -> Int? {
         guard monthly > 0 else { return nil }
         let full = monthly * 12

@@ -114,11 +114,7 @@ struct PaywallView: View {
                     .padding(.top, 18)
                     .rise(3)
                     VStack(alignment: .leading, spacing: 8) {
-                        benefit("Milo logs your trips from GPS — only the country is saved, on this phone")
-                        benefit("Leave-by alerts at 30, 7 and 3 days")
-                        benefit("Unlimited counters — Schengen, tax, visa, custom")
-                        benefit("Accountant-ready PDF & CSV export")
-                        benefit("Your history is never locked, even if you cancel")
+                        ForEach(Array(Entitlement.paywallBenefits.enumerated()), id: \.offset) { _, row in benefit(row.text) }
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, 16)

@@ -30,14 +30,13 @@ struct ExportView: View {
 
                 Button("Download CSV report") { export(.csv) }
                     .buttonStyle(.chunky).padding(.top, 16).rise(3)
-                Button("PDF for my accountant →") { export(.pdf) }
+                Button(store.isPro ? "PDF for my accountant →" : "PDF for my accountant · Pro →") { export(.pdf) }
                     .buttonStyle(.chunky(.quiet)).frame(maxWidth: .infinity).padding(.top, 6).rise(4)
 
-                if !store.isPro {
-                    Text("Reports are part of Boundays Pro. Your trips are always yours to see.")
-                        .dbFont(.caption).foregroundStyle(Palette.mutedInk).frame(maxWidth: .infinity)
-                        .multilineTextAlignment(.center).padding(.top, 4)
-                }
+                Text(store.isPro ? "CSV and PDF are yours any time, even if you cancel."
+                                 : "CSV is free forever. The polished PDF is part of Boundays Pro.")
+                    .dbFont(.caption).foregroundStyle(Palette.mutedInk).frame(maxWidth: .infinity)
+                    .multilineTextAlignment(.center).padding(.top, 4)
 
                 Text("Settings, subscription and privacy live behind the gear on Home.")
                     .dbFont(.caption).foregroundStyle(Palette.mutedInk).frame(maxWidth: .infinity)
@@ -85,7 +84,7 @@ struct ExportView: View {
     private enum Format { case csv, pdf }
 
     private func export(_ format: Format) {
-        guard store.isPro else { Feedback.tap.play(); showPaywall(.export); return }
+        if format == .pdf, !Entitlement.allows(.pdfReport, isPro: store.isPro) { Feedback.tap.play(); showPaywall(.pdfReport); return }
         do {
             let url = try format == .csv ? report.writeCSV() : report.writePDF()
             Feedback.success.play()

@@ -115,7 +115,7 @@ final class ProStore {
     func installMockPlans() {
         plans = [
             PlanOption(kind: .yearly, displayPrice: "$39.99", perWeekPrice: "$0.77", trialDays: 7, priceValue: 39.99),
-            PlanOption(kind: .monthly, displayPrice: "$6.99", perWeekPrice: nil, trialDays: 7, priceValue: 6.99),
+            PlanOption(kind: .monthly, displayPrice: "$5.99", perWeekPrice: nil, trialDays: 7, priceValue: 5.99),
         ]
         loadState = .ready
     }

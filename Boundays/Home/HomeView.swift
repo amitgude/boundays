@@ -60,7 +60,8 @@ struct HomeView: View {
             .padding(.top, 40)
             .rise(0)
 
-            SpeechBubble(text: lead.snapshot.headline, detail: lead.snapshot.earnText)
+            SpeechBubble(text: lead.snapshot.headline,
+                         detail: Entitlement.allows(.earnBack, isPro: store.isPro) ? lead.snapshot.earnText : nil)
                 .padding(.top, 8)
                 .rise(1)
 

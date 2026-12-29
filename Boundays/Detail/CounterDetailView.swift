@@ -10,6 +10,8 @@ struct CounterDetailView: View {
     @Environment(\.modelContext) private var context
     @Environment(\.dismiss) private var dismiss
     @Environment(\.live) private var live
+    @Environment(ProStore.self) private var store
+    @Environment(\.showPaywall) private var showPaywall
     @State private var showPlanner = false
     @State private var confirmDelete = false
 
@@ -34,11 +36,20 @@ struct CounterDetailView: View {
                 .rise(2)
 
                 if let earn = snapshot.earnText {
-                    HStack(spacing: 10) {
-                        Image(systemName: "arrow.uturn.backward.circle.fill").foregroundStyle(Palette.sky)
-                        Text(earn).dbFont(.callout).fontWeight(.semibold).foregroundStyle(Palette.ink)
-                        Spacer()
+                    let unlocked = Entitlement.allows(.earnBack, isPro: store.isPro)
+                    Button {
+                        if !unlocked { Feedback.tap.play(); showPaywall(.earnBack) }
+                    } label: {
+                        HStack(spacing: 10) {
+                            Image(systemName: unlocked ? "arrow.uturn.backward.circle.fill" : "lock.fill").foregroundStyle(Palette.sky)
+                                .accessibilityHidden(true)
+                            Text(unlocked ? earn : "When do days come back?").dbFont(.callout).fontWeight(.semibold).foregroundStyle(Palette.ink)
+                            Spacer()
+                            if !unlocked { Pill(text: "Pro", kind: .info) }
+                        }
+                        .contentShape(Rectangle())
                     }
+                    .buttonStyle(.plain)
                     .chunkyCard(padding: 14)
                     .padding(.top, 12)
                     .accessibilityElement(children: .combine)
@@ -66,9 +77,9 @@ struct CounterDetailView: View {
                 .rise(4)
 
                 if !snapshot.isInformational {
-                    Button("What if I stay 10 more days?") {
+                    Button(store.isPro ? "What if I stay 10 more days?" : "What if I stay 10 more days? · Pro") {
                         Feedback.tap.play()
-                        showPlanner = true
+                        if Entitlement.allows(.planner, isPro: store.isPro) { showPlanner = true } else { showPaywall(.planner) }
                     }
                     .buttonStyle(.chunky(.primary))
                     .padding(.top, 18)

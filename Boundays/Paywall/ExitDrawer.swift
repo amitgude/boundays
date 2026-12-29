@@ -21,7 +21,7 @@ struct ExitDrawer: View {
                     .dbFont(.title).font(.system(size: 21, weight: .bold, design: .rounded))
                     .foregroundStyle(Palette.ink).multilineTextAlignment(.center)
                     .padding(.top, 8)
-                Text("Your \(counterName) counter, manual trip logging and leave-by date — free forever. No card, no countdown.")
+                Text("Your \(counterName) counter with its count and leave-by date, manual trip logging, full history and CSV export — free forever. No card, no countdown.")
                     .dbFont(.callout)
                     .foregroundStyle(Palette.mutedInk).multilineTextAlignment(.center)
                     .padding(.top, 6).padding(.bottom, 16)

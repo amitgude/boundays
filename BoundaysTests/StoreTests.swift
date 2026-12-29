@@ -17,8 +17,8 @@ final class EntitlementTests: XCTestCase {
     }
 
     func testSavingsPercentComesFromThePrices() {
-        XCTAssertEqual(PlanOption.savingsPercent(yearly: 39.99, monthly: 6.99), 52)
-        XCTAssertNil(PlanOption.savingsPercent(yearly: 100, monthly: 6.99))     // yearly dearer: no badge
+        XCTAssertEqual(PlanOption.savingsPercent(yearly: 39.99, monthly: 5.99), 44)
+        XCTAssertNil(PlanOption.savingsPercent(yearly: 100, monthly: 5.99))     // yearly dearer: no badge
         XCTAssertNil(PlanOption.savingsPercent(yearly: 10, monthly: 0))
     }
 }
@@ -49,7 +49,7 @@ final class ProStoreTests: XCTestCase {
         let monthly = try XCTUnwrap(store.plans.first { $0.kind == .monthly })
         XCTAssertEqual(store.plans.first?.kind, .yearly)           // yearly is listed (and pre-selected) first
         XCTAssertEqual(yearly.displayPrice, "$39.99")
-        XCTAssertEqual(monthly.displayPrice, "$6.99")
+        XCTAssertEqual(monthly.displayPrice, "$5.99")
         XCTAssertEqual(yearly.perWeekPrice, "$0.77")
         XCTAssertEqual(yearly.trialDays, 7)
         XCTAssertEqual(monthly.trialDays, 7)
@@ -91,5 +91,32 @@ final class ProStoreTests: XCTestCase {
         try session.expireSubscription(productIdentifier: "boundays.monthly")
         await store.refreshEntitlements()
         XCTAssertFalse(store.isPro)
+    }
+}
+
+final class GatingTests: XCTestCase {
+    func testPaywallListsGPSFirstAndHistoryNeverLockedLast() {
+        let order = Entitlement.paywallBenefits.map(\.feature)
+        XCTAssertEqual(order, [.autoTracking, .alerts, .planner, .pdfReport, nil])
+    }
+
+    func testEveryProFeatureHasAHeadlineAndIsLockedOnFree() {
+        for feature in ProFeature.allCases {
+            XCTAssertFalse(feature.paywallHeadline.isEmpty)
+            XCTAssertFalse(Entitlement.allows(feature, isPro: false))
+            XCTAssertTrue(Entitlement.allows(feature, isPro: true))
+        }
+    }
+
+    func testCSVIsNotAProFeature() {
+        // CSV, history, timeline and the first counter are free forever, so they have no ProFeature.
+        XCTAssertFalse(ProFeature.allCases.map(\.paywallHeadline).contains { $0.localizedCaseInsensitiveContains("csv") })
+        XCTAssertTrue(Entitlement.freeForever.contains("CSV export"))
+    }
+
+    func testCancellingNeverHidesHistoryOnlyExtraCounters() {
+        // Locking is purely a display rule for counters beyond the first; trips and records have no gate at all.
+        XCTAssertTrue(Entitlement.isCounterLocked(index: 1, isPro: false))
+        XCTAssertFalse(Entitlement.isCounterLocked(index: 0, isPro: false))
     }
 }

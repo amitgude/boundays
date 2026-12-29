@@ -23,7 +23,7 @@ struct SettingsSection: View {
         VStack(alignment: .leading, spacing: 11) {
             Text("Settings").dbFont(.title).foregroundStyle(Palette.ink)
 
-            card("Boundays Pro", store.isPro ? "Active. Thank you for supporting an app with no ads and no account." : "Free plan: one counter, manual logging.") {
+            card("Boundays Pro", store.isPro ? "Active. Thank you for supporting an app with no ads and no account." : "Free plan: one counter, manual logging, full history and CSV export.") {
                 if store.isPro {
                     Button("Manage subscription") { managing = true }.buttonStyle(.chunky(.secondary))
                 } else {
