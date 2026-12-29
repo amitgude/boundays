@@ -1,4 +1,4 @@
-# Daybound
+# Boundays
 
 Counts the days you spend in each country, for visa limits (Schengen 90/180, UK, ESTA…) and tax residency
 (183 days and friends). SwiftUI, iOS 17+, 100% on-device: no account, no server, no analytics, no third-party
@@ -10,18 +10,18 @@ Milo, a swallow in a scarf, is the guide. The UI follows `wireframe/` (`DESIGN-S
 
 ```sh
 brew install xcodegen          # once
-xcodegen generate              # project.yml -> Daybound.xcodeproj (re-run after adding files)
-open Daybound.xcodeproj        # run the Daybound scheme on an iPhone simulator or your own iPhone
+xcodegen generate              # project.yml -> Boundays.xcodeproj (re-run after adding files)
+open Boundays.xcodeproj        # run the Boundays scheme on an iPhone simulator or your own iPhone
 ```
 
 Needs Xcode 26+. Signing is a personal team; no paid Apple Developer account is required.
-The widget uses the App Group `group.app.daybound.Daybound`. On a real device a free team may need you to
+The widget uses the App Group `group.app.boundays.Boundays`. On a real device a free team may need you to
 re-sign it under your own prefix (change it in `project.yml`, `WidgetPayload.appGroup`).
 
 ### Tests
 
 ```sh
-xcodebuild -project Daybound.xcodeproj -scheme Daybound \
+xcodebuild -project Boundays.xcodeproj -scheme Boundays \
   -destination 'platform=iOS Simulator,name=iPhone 17 Pro' test
 ```
 
@@ -29,7 +29,7 @@ The counting engine, trip stitching, alert planner, report builder and entitleme
 
 ### Testing purchases (no Apple account)
 
-Purchases run against the local `Daybound/Store/Daybound.storekit` file (`daybound.yearly` $39.99, `daybound.monthly`
+Purchases run against the local `Boundays/Store/Boundays.storekit` file (`boundays.yearly` $39.99, `boundays.monthly`
 $6.99, both with a 7-day free trial). The scheme's *Run* and *Test* actions already point at it, so:
 
 1. Open the project **in Xcode** and press Run. Launching with `xcrun simctl launch` skips the StoreKit configuration.
@@ -52,7 +52,7 @@ Settings (Export tab) also has a *Developer* card that replaces all data with th
 ## Architecture
 
 ```
-Daybound/
+Boundays/
   Engine/       pure counting logic: Day, rules/presets, CountingEngine, StayBuilder, snapshots, trip impact
   Models/       SwiftData: Counter, Trip, DayRecord (GPS/manual per-day), UserProfile
   Store/        StoreKit 2 (ProStore), entitlement rules, local .storekit config
@@ -60,7 +60,7 @@ Daybound/
   Home/ Detail/ Counters/ Trips/ Alerts/ Export/ Paywall/ Onboarding/   feature screens
   Tracking/     CoreLocation auto-tracking, country resolver, Milo permission primer
   DesignSystem/ Milo/ Components/                                        tokens, Milo drawing, shared views
-DayboundWidget/ WidgetKit extension; compiles the same engine files and reads counters via the App Group
+BoundaysWidget/ WidgetKit extension; compiles the same engine files and reads counters via the App Group
 ```
 
 * All counting is on `Day` values (calendar dates, no time zones), so DST and travel can't shift a count.
@@ -79,4 +79,4 @@ Rules are ambiguous in places. These are implemented as documented, shown in the
 * ESTA counts per visit and bridges Canada/Mexico trips. UK SRT counts midnights.
 * Tax counters count per calendar year.
 
-Daybound counts days; it is not tax or legal advice.
+Boundays counts days; it is not tax or legal advice.

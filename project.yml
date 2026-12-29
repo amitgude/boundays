@@ -1,6 +1,6 @@
-name: Daybound
+name: Boundays
 options:
-  bundleIdPrefix: app.daybound
+  bundleIdPrefix: app.boundays
   deploymentTarget:
     iOS: "17.0"
   createIntermediateGroups: true
@@ -10,93 +10,93 @@ settings:
     MARKETING_VERSION: "0.1.0"
     CURRENT_PROJECT_VERSION: "1"
 targets:
-  Daybound:
+  Boundays:
     type: application
     platform: iOS
     sources:
-      - path: Daybound
-        excludes: ["Store/Daybound.storekit", "Info.plist", "Daybound.entitlements"]
+      - path: Boundays
+        excludes: ["Store/Boundays.storekit", "Info.plist", "Boundays.entitlements"]
     entitlements:
-      path: Daybound/Daybound.entitlements
+      path: Boundays/Boundays.entitlements
       properties:
-        com.apple.security.application-groups: [group.app.daybound.Daybound]
+        com.apple.security.application-groups: [group.app.boundays.Boundays]
     dependencies:
-      - target: DayboundWidget
+      - target: BoundaysWidget
     info:
-      path: Daybound/Info.plist
+      path: Boundays/Info.plist
       properties:
-        NSLocationWhenInUseUsageDescription: "Daybound uses your location only to work out which country you are in, so it can count your days. Only the country is saved, on this phone."
-        NSLocationAlwaysAndWhenInUseUsageDescription: "Allow Always so Daybound can notice when you cross a border while the app is closed. Only the country is saved, on this phone."
+        NSLocationWhenInUseUsageDescription: "Boundays uses your location only to work out which country you are in, so it can count your days. Only the country is saved, on this phone."
+        NSLocationAlwaysAndWhenInUseUsageDescription: "Allow Always so Boundays can notice when you cross a border while the app is closed. Only the country is saved, on this phone."
         UIBackgroundModes: [location]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.daybound.Daybound
+        PRODUCT_BUNDLE_IDENTIFIER: app.boundays.Boundays
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Daybound
+        INFOPLIST_KEY_CFBundleDisplayName: Boundays
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UILaunchScreen_BackgroundColor: LaunchBackground
         INFOPLIST_KEY_UILaunchScreen_ImageName: LaunchMilo
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
         TARGETED_DEVICE_FAMILY: "1"
-  DayboundWidget:
+  BoundaysWidget:
     type: app-extension
     platform: iOS
     sources:
-      - DayboundWidget
+      - BoundaysWidget
       # The widget runs the same engine and draws the same Milo as the app.
-      - Daybound/Engine/Day.swift
-      - Daybound/Engine/Zone.swift
-      - Daybound/Engine/CountingRule.swift
-      - Daybound/Engine/CountingEngine.swift
-      - Daybound/Engine/CounterSnapshot.swift
-      - Daybound/Engine/CounterStatus.swift
-      - Daybound/Engine/RulePreset.swift
-      - Daybound/Support/WidgetPayload.swift
-      - Daybound/Support/Country.swift
-      - Daybound/Milo/MiloMood.swift
-      - Daybound/Milo/MiloShapes.swift
-      - Daybound/Milo/MiloView.swift
-      - Daybound/DesignSystem/Palette.swift
-      - Daybound/DesignSystem/Motion.swift
+      - Boundays/Engine/Day.swift
+      - Boundays/Engine/Zone.swift
+      - Boundays/Engine/CountingRule.swift
+      - Boundays/Engine/CountingEngine.swift
+      - Boundays/Engine/CounterSnapshot.swift
+      - Boundays/Engine/CounterStatus.swift
+      - Boundays/Engine/RulePreset.swift
+      - Boundays/Support/WidgetPayload.swift
+      - Boundays/Support/Country.swift
+      - Boundays/Milo/MiloMood.swift
+      - Boundays/Milo/MiloShapes.swift
+      - Boundays/Milo/MiloView.swift
+      - Boundays/DesignSystem/Palette.swift
+      - Boundays/DesignSystem/Motion.swift
     info:
-      path: DayboundWidget/Info.plist
+      path: BoundaysWidget/Info.plist
       properties:
-        CFBundleDisplayName: Daybound
+        CFBundleDisplayName: Boundays
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     entitlements:
-      path: DayboundWidget/DayboundWidget.entitlements
+      path: BoundaysWidget/BoundaysWidget.entitlements
       properties:
-        com.apple.security.application-groups: [group.app.daybound.Daybound]
+        com.apple.security.application-groups: [group.app.boundays.Boundays]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: app.daybound.Daybound.Widget
+        PRODUCT_BUNDLE_IDENTIFIER: app.boundays.Boundays.Widget
         GENERATE_INFOPLIST_FILE: YES
-        INFOPLIST_KEY_CFBundleDisplayName: Daybound
+        INFOPLIST_KEY_CFBundleDisplayName: Boundays
         TARGETED_DEVICE_FAMILY: "1"
         SKIP_INSTALL: YES
-  DayboundTests:
+  BoundaysTests:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - DayboundTests
-      - path: Daybound/Store/Daybound.storekit
+      - BoundaysTests
+      - path: Boundays/Store/Boundays.storekit
         buildPhase: resources
     dependencies:
-      - target: Daybound
+      - target: Boundays
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
-        PRODUCT_BUNDLE_IDENTIFIER: app.daybound.DayboundTests
+        PRODUCT_BUNDLE_IDENTIFIER: app.boundays.BoundaysTests
 schemes:
-  Daybound:
+  Boundays:
     build:
       targets:
-        Daybound: all
+        Boundays: all
     run:
       config: Debug
-      storeKitConfiguration: Daybound/Store/Daybound.storekit
+      storeKitConfiguration: Boundays/Store/Boundays.storekit
     test:
       config: Debug
-      storeKitConfiguration: Daybound/Store/Daybound.storekit
-      targets: [DayboundTests]
+      storeKitConfiguration: Boundays/Store/Boundays.storekit
+      targets: [BoundaysTests]
