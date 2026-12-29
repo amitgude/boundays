@@ -86,7 +86,7 @@ struct HomeView: View {
             .padding(.top, 20)
 
             if !store.isPro {
-                Text("Free plan · 1 counter. Tap a locked counter to see the limit paywall.")
+                Text("Free plan · 1 counter. Pro unlocks every limit Milo watches.")
                     .dbFont(.caption).foregroundStyle(Palette.mutedInk)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: .infinity)
