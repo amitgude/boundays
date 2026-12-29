@@ -13,7 +13,9 @@ targets:
   Daybound:
     type: application
     platform: iOS
-    sources: [Daybound]
+    sources:
+      - path: Daybound
+        excludes: ["Store/Daybound.storekit"]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.daybound.Daybound
@@ -25,7 +27,10 @@ targets:
   DayboundTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [DayboundTests]
+    sources:
+      - DayboundTests
+      - path: Daybound/Store/Daybound.storekit
+        buildPhase: resources
     dependencies:
       - target: Daybound
     settings:
@@ -39,6 +44,8 @@ schemes:
         Daybound: all
     run:
       config: Debug
+      storeKitConfiguration: Daybound/Store/Daybound.storekit
     test:
       config: Debug
+      storeKitConfiguration: Daybound/Store/Daybound.storekit
       targets: [DayboundTests]

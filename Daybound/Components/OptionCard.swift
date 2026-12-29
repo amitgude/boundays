@@ -16,6 +16,7 @@ struct OptionCard: View {
                     .foregroundStyle(Palette.sky)
                     .frame(width: 42, height: 42)
                     .background(RoundedRectangle(cornerRadius: 13, style: .continuous).fill(Palette.iconTile))
+                    .accessibilityHidden(true)
                 VStack(alignment: .leading, spacing: 2) {
                     Text(title).dbFont(.headline).foregroundStyle(Palette.ink)
                     Text(subtitle).dbFont(.caption).foregroundStyle(Palette.mutedInk)
@@ -29,6 +30,7 @@ struct OptionCard: View {
                     .background(Circle().fill(selected ? Palette.sky : Color.clear))
                     .overlay(Circle().strokeBorder(selected ? Palette.sky : Palette.tickRing, lineWidth: 2))
                     .scaleEffect(selected ? 1.12 : 1)
+                    .accessibilityHidden(true)
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 14)

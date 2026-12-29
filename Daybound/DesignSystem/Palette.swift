@@ -22,6 +22,8 @@ enum Palette {
     static let ink = Color(light: 0x17324A, dark: 0xF4EFE4)
     static let mutedInk = Color(light: 0x6B8296, dark: 0xA5B0C6)
     static let hairline = Color(light: 0xDBEAFE, dark: 0x2A3A58)
+    static let warnFill = Color(light: 0xFEF3C7, dark: 0x3F3213)
+    static let amberFill = Color(light: 0xFFFBEB, dark: 0x3A2E14)
     static let progressTrack = Color(light: 0xD7E9F7, dark: 0x22385A)
     static let ringTrack = Color(light: 0xE2EEFB, dark: 0x22385A)
     static let iconTile = Color(light: 0xE0F2FE, dark: 0x1D3556)
