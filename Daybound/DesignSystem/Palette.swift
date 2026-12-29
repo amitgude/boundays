@@ -7,6 +7,7 @@ enum Palette {
     // Brand
     static let sky = Color(hex: 0x2E7FD9)
     static let skyDepth = Color(hex: 0x1B5FA8)
+    static let skyLight = Color(hex: 0x56B4F0)
     static let amber = Color(hex: 0xF2A93B)
     static let amberDepth = Color(hex: 0xC4841A)
     static let success = Color(hex: 0x3FA46A)
@@ -21,6 +22,10 @@ enum Palette {
     static let ink = Color(light: 0x17324A, dark: 0xF4EFE4)
     static let mutedInk = Color(light: 0x6B8296, dark: 0xA5B0C6)
     static let hairline = Color(light: 0xDBEAFE, dark: 0x2A3A58)
+    static let progressTrack = Color(light: 0xD7E9F7, dark: 0x22385A)
+    static let ringTrack = Color(light: 0xE2EEFB, dark: 0x22385A)
+    static let iconTile = Color(light: 0xE0F2FE, dark: 0x1D3556)
+    static let tickRing = Color(light: 0xCBD5E1, dark: 0x3A4C6B)
     /// Selected option / card tint (wireframe `.opt.on`).
     static let selectedFill = Color(light: 0xEFF8FF, dark: 0x1D3556)
 

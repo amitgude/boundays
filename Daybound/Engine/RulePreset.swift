@@ -66,7 +66,7 @@ enum RulePreset: String, CaseIterable, Codable {
         case .ukSRT183: return "UK · Statutory Residence"
         case .indiaResidency182: return "India · residency watch"
         case .daysAbroad: return "Days abroad"
-        case .daysAtHome: return "Home base · \(name)"
+        case .daysAtHome: return "Days in \(name)"
         }
     }
 }

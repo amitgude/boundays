@@ -58,6 +58,8 @@ final class Counter {
             return CountingRule(scope: .country(countryCode), limit: limit, window: window, mode: countingMode)
         }
         guard let preset = RulePreset(rawValue: ruleID) else { return nil }
-        return preset.rule(country: countryCode)
+        var rule = preset.rule(country: countryCode)
+        rule.mode = countingMode   // counting preference chosen in Settings
+        return rule
     }
 }
