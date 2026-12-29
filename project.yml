@@ -15,7 +15,13 @@ targets:
     platform: iOS
     sources:
       - path: Daybound
-        excludes: ["Store/Daybound.storekit", "Info.plist"]
+        excludes: ["Store/Daybound.storekit", "Info.plist", "Daybound.entitlements"]
+    entitlements:
+      path: Daybound/Daybound.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.daybound.Daybound]
+    dependencies:
+      - target: DayboundWidget
     info:
       path: Daybound/Info.plist
       properties:
@@ -30,6 +36,43 @@ targets:
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone: UIInterfaceOrientationPortrait
         TARGETED_DEVICE_FAMILY: "1"
+  DayboundWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - DayboundWidget
+      # The widget runs the same engine and draws the same Milo as the app.
+      - Daybound/Engine/Day.swift
+      - Daybound/Engine/Zone.swift
+      - Daybound/Engine/CountingRule.swift
+      - Daybound/Engine/CountingEngine.swift
+      - Daybound/Engine/CounterSnapshot.swift
+      - Daybound/Engine/CounterStatus.swift
+      - Daybound/Engine/RulePreset.swift
+      - Daybound/Support/WidgetPayload.swift
+      - Daybound/Support/Country.swift
+      - Daybound/Milo/MiloMood.swift
+      - Daybound/Milo/MiloShapes.swift
+      - Daybound/Milo/MiloView.swift
+      - Daybound/DesignSystem/Palette.swift
+      - Daybound/DesignSystem/Motion.swift
+    info:
+      path: DayboundWidget/Info.plist
+      properties:
+        CFBundleDisplayName: Daybound
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: DayboundWidget/DayboundWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.app.daybound.Daybound]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.daybound.Daybound.Widget
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_CFBundleDisplayName: Daybound
+        TARGETED_DEVICE_FAMILY: "1"
+        SKIP_INSTALL: YES
   DayboundTests:
     type: bundle.unit-test
     platform: iOS

@@ -21,7 +21,7 @@ enum BreachRule: String, Codable {
 }
 
 /// Which countries a rule counts.
-enum CountryScope: Hashable {
+enum CountryScope: Hashable, Codable {
     case country(String)
     case zone(Zone)
     /// Every country except the user's home.
@@ -46,7 +46,7 @@ enum CountryScope: Hashable {
 }
 
 /// The period a count is measured over.
-enum WindowKind: Hashable {
+enum WindowKind: Hashable, Codable {
     /// Any `days`-long window ending on the day in question (Schengen: 180).
     case rolling(days: Int)
     /// A yearly period starting on this month/day: calendar year is 1 Jan, India's fiscal year 1 Apr, UK tax year 6 Apr.
@@ -60,7 +60,7 @@ enum WindowKind: Hashable {
 }
 
 /// A complete, self-contained counting rule. Pure data: the engine does the arithmetic.
-struct CountingRule: Hashable {
+struct CountingRule: Hashable, Codable {
     var scope: CountryScope
     var limit: Int
     var window: WindowKind

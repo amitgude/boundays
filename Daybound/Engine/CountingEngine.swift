@@ -1,7 +1,7 @@
 import Foundation
 
 /// A continuous period spent in one country. `end == nil` means "still there": the stay runs to `today`.
-struct Stay: Hashable {
+struct Stay: Hashable, Codable {
     var countryCode: String
     var start: Day
     var end: Day?

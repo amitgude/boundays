@@ -1,0 +1,112 @@
+import SwiftUI
+import StoreKit
+import UIKit
+
+/// Subscription, counting preferences, privacy, support and the disclaimer.
+struct SettingsSection: View {
+    @Environment(\.live) private var live
+    @Environment(ProStore.self) private var store
+    @Environment(\.showPaywall) private var showPaywall
+    @Binding var toast: String?
+
+    @AppStorage(Feedback.soundDefaultsKey) private var sound = true
+    @State private var managing = false
+    @State private var restoring = false
+
+    /// Where support mail goes. Placeholder until the real address exists.
+    static let supportEmail = "support@daybound.app"
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 11) {
+            Text("Settings").dbFont(.title).foregroundStyle(Palette.ink)
+
+            card("Daybound Pro", store.isPro ? "Active. Thank you for supporting an app with no ads and no account." : "Free plan: one counter, manual logging.") {
+                if store.isPro {
+                    Button("Manage subscription") { managing = true }.buttonStyle(.chunky(.secondary))
+                } else {
+                    Button("See Pro") { showPaywall(.extraCounter) }.buttonStyle(.chunky(.secondary))
+                }
+                Button(restoring ? "Restoring…" : "Restore purchases") { restore() }
+                    .buttonStyle(.chunky(.quiet)).frame(maxWidth: .infinity).disabled(restoring)
+            }
+
+            countingCard
+
+            card("Sounds", "Soft taps and chimes. Haptics stay on.") {
+                Toggle("Sounds", isOn: $sound).tint(Palette.sky).dbFont(.body).foregroundStyle(Palette.ink)
+            }
+
+            card("Private by design", "Your trips and counters live on this phone only. No account, no server, no analytics. The only network call is looking up which country a GPS point is in, and only the country is kept.") {}
+
+            card("Help", "Questions, ideas, a rule that looks wrong? Milo reads every message.") {
+                if let url = URL(string: "mailto:\(Self.supportEmail)?subject=Daybound") {
+                    Link("Email support", destination: url).dbFont(.button).foregroundStyle(Palette.sky)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                }
+            }
+
+            Text("Daybound counts days; it is not tax or legal advice.")
+                .dbFont(.caption).foregroundStyle(Palette.mutedInk).frame(maxWidth: .infinity)
+                .multilineTextAlignment(.center).padding(.top, 8)
+            Text("Version \(Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0")")
+                .dbFont(.caption).foregroundStyle(Palette.mutedInk).frame(maxWidth: .infinity)
+        }
+        .manageSubscriptionsSheet(isPresented: $managing)
+    }
+
+    private var countingCard: some View {
+        card("How days are counted", "Pick how arrival and departure days count for each counter. Official rules vary, so check the one that applies to you.") {
+            if live.rows.isEmpty {
+                Text("Counters you add will show up here.").dbFont(.caption).foregroundStyle(Palette.mutedInk)
+            }
+            ForEach(live.rows) { row in
+                HStack {
+                    Text("\(row.snapshot.flag) \(row.snapshot.title)").dbFont(.callout).foregroundStyle(Palette.ink).lineLimit(1)
+                    Spacer(minLength: 8)
+                    Menu {
+                        Picker("Counting", selection: Binding(get: { row.counter.countingMode }, set: { row.counter.countingMode = $0; Feedback.selection.play() })) {
+                            ForEach(CountingMode.allCases, id: \.self) { Text($0.title).tag($0) }
+                        }
+                    } label: {
+                        HStack(spacing: 4) {
+                            Text(row.counter.countingMode.title).dbFont(.caption).foregroundStyle(Palette.sky)
+                            Image(systemName: "chevron.up.chevron.down").font(.system(size: 10, weight: .bold)).foregroundStyle(Palette.sky).accessibilityHidden(true)
+                        }
+                        .padding(.horizontal, 10).frame(minHeight: 44).contentShape(Rectangle())
+                    }
+                    .accessibilityLabel("Counting for \(row.snapshot.title)")
+                }
+            }
+        }
+    }
+
+    private func card<Content: View>(_ title: String, _ detail: String, @ViewBuilder content: () -> Content) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.system(size: 16, weight: .bold, design: .rounded)).foregroundStyle(Palette.ink)
+            Text(detail).dbFont(.caption).foregroundStyle(Palette.mutedInk).fixedSize(horizontal: false, vertical: true)
+            content()
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .chunkyCard(padding: 16)
+    }
+
+    private func restore() {
+        restoring = true
+        Task {
+            let active = await store.restore()
+            restoring = false
+            (active ? Feedback.success : Feedback.warning).play()
+            toast = active ? "Pro restored. Welcome back!" : "No active subscription found for this Apple ID."
+        }
+    }
+}
+
+extension CountingMode {
+    var title: String {
+        switch self {
+        case .arrivalAndDeparture: "Arrival & departure"
+        case .overnightOnly: "Nights only"
+        case .fullDaysOnly: "Full days only"
+        }
+    }
+}

@@ -77,12 +77,12 @@ struct RootView: View {
     private func seedDemoIfRequested() {
         #if DEBUG
         let args = ProcessInfo.processInfo.arguments
+        if args.contains("-pro") { store.debugSetPro(true) }   // every launch, not only the seeding one
         guard args.contains("-seedDemo"), !UserDefaults.standard.bool(forKey: "demoSeeded") else { return }
         DemoData.seed(into: context, today: Day(date: .now))
         UserDefaults.standard.set(true, forKey: "demoSeeded")
         onboardingDone = true
         paywallHandled = true
-        if args.contains("-pro") { store.debugSetPro(true) }
         #endif
     }
 }

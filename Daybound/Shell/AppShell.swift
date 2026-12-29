@@ -56,7 +56,7 @@ struct AppShell: View {
                 case .counters: CountersView()
                 case .trips: TripsView()
                 case .alerts: AlertsView()
-                case .export: ComingSoonView(tab: .export)
+                case .export: ExportView()
                 }
             }
             .transition(.opacity)
@@ -69,7 +69,10 @@ struct AppShell: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .active { today = Day(date: .now); tracker.refreshOnForeground() }
         }
-        .task(id: alertKey) { await rescheduleAlerts() }
+        .task(id: alertKey) {
+            WidgetBridge.update(rows: live.rows, stays: live.stays, isPro: store.isPro)
+            await rescheduleAlerts()
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)) { _ in
             today = Day(date: .now)
         }
@@ -78,20 +81,5 @@ struct AppShell: View {
                 paywall = nil
             }
         }
-    }
-}
-
-/// Stand-in for tabs that arrive in later milestones, with Milo, never a blank screen.
-struct ComingSoonView: View {
-    var tab: AppTab
-
-    var body: some View {
-        VStack(spacing: 12) {
-            MiloView(mood: .calm, size: 150)
-            Text(tab.title).dbFont(.title).foregroundStyle(Palette.ink)
-            Text("Milo is still packing this one.").dbFont(.callout).foregroundStyle(Palette.mutedInk)
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(ScreenBackground())
     }
 }
