@@ -17,7 +17,7 @@ struct SettingsSection: View {
     @State private var restoring = false
 
     /// Where support mail goes. Placeholder until the real address exists.
-    static let supportEmail = "support@boundays.app"
+    static let supportEmail = "boundays.support@gmail.com"
 
     var body: some View {
         VStack(alignment: .leading, spacing: 11) {
