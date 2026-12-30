@@ -28,6 +28,8 @@ targets:
         NSLocationWhenInUseUsageDescription: "Boundays uses your location only to work out which country you are in, so it can count your days. Only the country is saved, on this phone."
         NSLocationAlwaysAndWhenInUseUsageDescription: "Allow Always so Boundays can notice when you cross a border while the app is closed. Only the country is saved, on this phone."
         UIBackgroundModes: [location]
+        # Only Apple's standard HTTPS (reverse geocoding, StoreKit) is used: exempt, so no export-compliance upload.
+        ITSAppUsesNonExemptEncryption: false
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: app.boundays.Boundays

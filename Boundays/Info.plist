@@ -18,6 +18,8 @@
 	<string>1.0</string>
 	<key>CFBundleVersion</key>
 	<string>1</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
 	<string>Allow Always so Boundays can notice when you cross a border while the app is closed. Only the country is saved, on this phone.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
