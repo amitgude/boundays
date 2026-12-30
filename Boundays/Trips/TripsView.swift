@@ -75,12 +75,6 @@ struct TripsView: View {
                         if store.isPro { showPrimer = true } else { showPaywall(.autoTracking) }
                     }
                     .padding(.top, 18)
-
-                    Button("Import from calendar — coming soon") {}
-                        .buttonStyle(.chunky(.quiet))
-                        .disabled(true)
-                        .opacity(0.6)
-                        .padding(.top, 6)
                 }
             }
             .scrollIndicators(.hidden)

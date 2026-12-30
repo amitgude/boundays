@@ -7,8 +7,10 @@ options:
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    MARKETING_VERSION: "0.1.0"
+    MARKETING_VERSION: "1.0"
     CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: Q6RG6B7AD5
+    CODE_SIGN_STYLE: Automatic
 targets:
   Boundays:
     type: application
